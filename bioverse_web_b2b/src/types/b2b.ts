@@ -3,7 +3,23 @@ export type B2BPageId =
   | 'visual-proof'
   | 'esg-reports'
   | 'brand-assets'
+  | 'mission-review'
   | 'settings';
+
+export interface AdminMissionSubmissionItem {
+  id: string;
+  missionId: string;
+  missionTitle: string;
+  userName: string;
+  userEmail: string;
+  photoUrl: string;
+  status: 'needs_review' | 'pending' | 'verified' | 'rejected';
+  submittedAt: string;
+  pointsReward: number;
+  xpReward: number;
+  cvNote: string;
+  rejectionReason?: string | null;
+}
 
 export interface BiodiversityMetric {
   id: string;

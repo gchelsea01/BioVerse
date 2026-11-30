@@ -89,3 +89,60 @@ export async function fetchClientReports(
   const data = await res.json();
   return Array.isArray(data) ? data : [];
 }
+
+export interface BackendAdminSubmissionDTO {
+  id: string;
+  mission_id: string;
+  mission_title?: string;
+  user_name?: string;
+  user_email?: string;
+  photo_url?: string;
+  status: 'needs_review' | 'pending' | 'verified' | 'rejected';
+  submitted_at: string;
+  rejection_reason?: string | null;
+}
+
+export async function fetchAdminSubmissions(
+  token: string,
+  status = 'needs_review'
+): Promise<BackendAdminSubmissionDTO[]> {
+  const res = await fetch(
+    `${API_BASE}/admin/gamification/submissions?status=${encodeURIComponent(status)}`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    }
+  );
+  if (!res.ok) {
+    throw new Error(`Admin submissions API returned HTTP ${res.status}`);
+  }
+  const data = await res.json();
+  return Array.isArray(data) ? data : data?.items || [];
+}
+
+export async function reviewAdminSubmission(
+  token: string,
+  submissionId: string,
+  decision: 'approve' | 'reject',
+  rejectionReason?: string
+): Promise<void> {
+  const res = await fetch(
+    `${API_BASE}/admin/gamification/submissions/${encodeURIComponent(submissionId)}/review`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        decision,
+        ...(rejectionReason ? { rejection_reason: rejectionReason } : {}),
+      }),
+    }
+  );
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => ({}));
+    throw new Error(
+      errBody?.message || `Review failed (HTTP ${res.status})`
+    );
+  }
+}

@@ -7,6 +7,7 @@ import { INITIAL_B2B_STATE } from './data/mockB2BData';
 import { BrandAssetsPage } from './pages/BrandAssetsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EsgReportsPage } from './pages/EsgReportsPage';
+import { MissionReviewPage } from './pages/MissionReviewPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { VisualProofPage } from './pages/VisualProofPage';
 import {
@@ -213,6 +214,18 @@ export default function App() {
         notify('Full PR Media Kit downloaded');
       },
     },
+    'mission-review': {
+      title: 'Admin Mission Proof Review',
+      pill: 'CV Guard: Manual Review',
+      cta: 'Sync Live Queue',
+      onCta: () => {
+        if (!state.isLiveApi) {
+          setLoginOpen(true);
+        } else {
+          notify('Mission review queue synced with live API');
+        }
+      },
+    },
     settings: {
       title: 'Corporate Account & ESG Settings',
       pill: 'Role: Corporate Admin',
@@ -269,6 +282,12 @@ export default function App() {
           )}
           {activePage === 'brand-assets' && (
             <BrandAssetsPage state={state} onNotify={notify} />
+          )}
+          {activePage === 'mission-review' && (
+            <MissionReviewPage
+              isLiveApi={state.isLiveApi}
+              onNotify={notify}
+            />
           )}
           {activePage === 'settings' && (
             <SettingsPage
