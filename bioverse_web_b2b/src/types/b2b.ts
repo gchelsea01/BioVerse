@@ -3,6 +3,7 @@ export type B2BPageId =
   | 'visual-proof'
   | 'esg-reports'
   | 'brand-assets'
+  | 'contracts'
   | 'mission-review'
   | 'settings';
 

@@ -19,6 +19,7 @@ const MENU_ITEMS: { id: B2BPageId; label: string }[] = [
   { id: 'visual-proof', label: 'Visual Proof' },
   { id: 'esg-reports', label: 'ESG Reports' },
   { id: 'brand-assets', label: 'Brand Assets' },
+  { id: 'contracts', label: 'Contracts & Billing' },
   { id: 'mission-review', label: 'Mission Review' },
   { id: 'settings', label: 'Settings' },
 ];

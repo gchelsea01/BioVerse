@@ -5,6 +5,7 @@ import { Toast } from './components/Toast';
 import { Topbar } from './components/Topbar';
 import { INITIAL_B2B_STATE } from './data/mockB2BData';
 import { BrandAssetsPage } from './pages/BrandAssetsPage';
+import { ContractsInvoicesPage } from './pages/ContractsInvoicesPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EsgReportsPage } from './pages/EsgReportsPage';
 import { MissionReviewPage } from './pages/MissionReviewPage';
@@ -431,6 +432,15 @@ export default function App() {
         notify('Full PR Media Kit downloaded');
       },
     },
+    contracts: {
+      title: 'Corporate Contracts & Billing Invoices',
+      pill: 'FY 2026 Sponsorship',
+      cta: 'Download Audit-Ready Report',
+      onCta: () => {
+        downloadPojk51Report(state);
+        notify('POJK 51 Audit-Ready Report downloaded');
+      },
+    },
     'mission-review': {
       title: 'Admin Mission Proof Review',
       pill: 'CV Guard: Manual Review',
@@ -499,6 +509,12 @@ export default function App() {
           )}
           {activePage === 'brand-assets' && (
             <BrandAssetsPage state={state} onNotify={notify} />
+          )}
+          {activePage === 'contracts' && (
+            <ContractsInvoicesPage
+              isLiveApi={state.isLiveApi}
+              onNotify={notify}
+            />
           )}
           {activePage === 'mission-review' && (
             <MissionReviewPage
