@@ -45,7 +45,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
             password: _password.text,
             referral: _referral.text,
           );
-      // Root gate switches to the app; drop the auth stack.
+      if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+    } catch (e) {
+      if (mounted) showError(context, e);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _submitGoogle() async {
+    final idToken = await showGoogleSignInTokenDialog(context);
+    if (idToken == null || !mounted) return;
+    setState(() => _loading = true);
+    try {
+      await context.read<Session>().loginWithGoogle(idToken);
       if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
     } catch (e) {
       if (mounted) showError(context, e);
@@ -108,6 +121,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 12),
                 LoadingButton(label: 'Create account', loading: _loading, onPressed: _submit),
+                const OrDivider(),
+                GoogleSignInButton(
+                  label: 'Sign up with Google',
+                  loading: _loading,
+                  onPressed: _submitGoogle,
+                ),
                 const SizedBox(height: 16),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   const Text('Already have an account?', style: TextStyle(color: AppColors.textMuted)),

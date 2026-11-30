@@ -40,6 +40,19 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _submitGoogle() async {
+    final idToken = await showGoogleSignInTokenDialog(context);
+    if (idToken == null || !mounted) return;
+    setState(() => _loading = true);
+    try {
+      await context.read<Session>().loginWithGoogle(idToken);
+    } catch (e) {
+      if (mounted) showError(context, e);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -77,6 +90,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 8),
                 LoadingButton(label: 'Log in', loading: _loading, onPressed: _submit),
+                const OrDivider(),
+                GoogleSignInButton(loading: _loading, onPressed: _submitGoogle),
                 const SizedBox(height: 24),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text("Don't have an account?", style: TextStyle(color: AppColors.textMuted)),

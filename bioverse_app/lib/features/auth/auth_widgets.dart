@@ -22,7 +22,6 @@ class Validators {
   }
 }
 
-/// Labelled text field used across auth and profile forms.
 class LabeledField extends StatelessWidget {
   const LabeledField({
     super.key,
@@ -93,7 +92,6 @@ class _PasswordFieldState extends State<PasswordField> {
       controller: widget.controller,
       validator: widget.validator ?? Validators.password,
       obscure: _hidden,
-      // A dotted hint looked like an already-filled password on device.
       hint: widget.isNew ? 'At least 8 characters' : 'Enter your password',
       autofillHints: [widget.isNew ? AutofillHints.newPassword : AutofillHints.password],
       textInputAction: widget.onSubmitted != null ? TextInputAction.done : TextInputAction.next,
@@ -107,7 +105,6 @@ class _PasswordFieldState extends State<PasswordField> {
   }
 }
 
-/// Header from the Figma register screen: brand row, pet, title, subtitle.
 class AuthHeader extends StatelessWidget {
   const AuthHeader({super.key, required this.title, required this.subtitle});
   final String title;
@@ -139,5 +136,114 @@ class AuthHeader extends StatelessWidget {
       ]),
       const SizedBox(height: 28),
     ]);
+  }
+}
+
+class OrDivider extends StatelessWidget {
+  const OrDivider({super.key, this.label = 'or continue with'});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Row(children: [
+        const Expanded(child: Divider()),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.textMuted)),
+        ),
+        const Expanded(child: Divider()),
+      ]),
+    );
+  }
+}
+
+class GoogleSignInButton extends StatelessWidget {
+  const GoogleSignInButton({
+    super.key,
+    required this.onPressed,
+    this.loading = false,
+    this.label = 'Continue with Google',
+  });
+
+  final VoidCallback? onPressed;
+  final bool loading;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      onPressed: loading ? null : onPressed,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(50),
+        side: const BorderSide(color: Color(0xFFCBD5E1)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        foregroundColor: AppColors.navy,
+        backgroundColor: Colors.white,
+      ),
+      child: loading
+          ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+          : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Container(
+                width: 22,
+                height: 22,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.mint,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Text(
+                  'G',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppColors.navy),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            ]),
+    );
+  }
+}
+
+Future<String?> showGoogleSignInTokenDialog(BuildContext context) async {
+  final controller = TextEditingController();
+  try {
+    return await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Google Sign-In (Android OAuth)'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Native Google Sign-In requires registering this app\'s Android SHA-1 in Google Cloud Console (see docs/GOOGLE_SIGNIN_SETUP.md).',
+              style: TextStyle(fontSize: 13),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: controller,
+              decoration: const InputDecoration(
+                labelText: 'Google ID Token (QA / Debug)',
+                hintText: 'Paste OIDC id_token to test /app/auth/google',
+              ),
+              maxLines: 2,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () {
+              final token = controller.text.trim();
+              if (token.isNotEmpty) Navigator.pop(ctx, token);
+            },
+            child: const Text('Sign in'),
+          ),
+        ],
+      ),
+    );
+  } finally {
+    controller.dispose();
   }
 }

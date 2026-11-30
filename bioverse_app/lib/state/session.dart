@@ -7,9 +7,6 @@ import 'services.dart';
 
 enum SessionStatus { loading, onboarding, signedOut, signedIn }
 
-/// Who is logged in plus the small bits of state shown on many screens
-/// (points, streak, primary pet). Screens call the refresh methods after
-/// actions that change them.
 class Session extends ChangeNotifier {
   Session(this.services) {
     services.api.onSessionExpired = () {
@@ -40,9 +37,7 @@ class Session extends ChangeNotifier {
         notifyListeners();
         refreshGame();
         return;
-      } catch (_) {
-        // Expired or offline: fall through to login.
-      }
+      } catch (_) {}
     }
     status = (prefs.getBool(_onboardingKey) ?? false) ? SessionStatus.signedOut : SessionStatus.onboarding;
     notifyListeners();
@@ -57,6 +52,11 @@ class Session extends ChangeNotifier {
 
   Future<void> login(String email, String password) async {
     final result = await services.auth.login(email, password);
+    await _signedIn(result.user);
+  }
+
+  Future<void> loginWithGoogle(String idToken) async {
+    final result = await services.auth.loginWithGoogle(idToken);
     await _signedIn(result.user);
   }
 
@@ -82,9 +82,7 @@ class Session extends ChangeNotifier {
   Future<void> logout() async {
     try {
       await services.auth.logout();
-    } catch (_) {
-      // Tokens are cleared regardless.
-    }
+    } catch (_) {}
     _clear();
     status = SessionStatus.signedOut;
     notifyListeners();
@@ -114,7 +112,6 @@ class Session extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Loads pet and streak; failures leave the previous values.
   Future<void> refreshGame() async {
     await Future.wait([refreshPet(), refreshStreak()]);
   }
