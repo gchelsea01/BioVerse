@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --color-prussian: #02364A;
+  --color-midnight: #024D60;
+  --color-seagren: #2CACAD;
+  --color-skyblue: #75E2E0;
+  --color-water: #D9F5F0;
+  --color-surface: #F4FAF9;
+  --color-border-soft: #DCECE9;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #F4FAF9;
+    color: #02364A;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F4FAF9;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBE4E0;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2CACAD;
+}
+
+/* 3D plaque metallic sheen */
+.plaque-metal {
+  background: linear-gradient(135deg, #F3F8FA 0%, #DFECF0 45%, #EBF4F7 70%, #CFDDE2 100%);
+  box-shadow:
+    0 20px 45px rgba(1, 27, 38, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -2px 4px rgba(2, 54, 74, 0.15);
+}
