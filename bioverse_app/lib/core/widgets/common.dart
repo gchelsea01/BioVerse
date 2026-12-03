@@ -124,11 +124,12 @@ class KeyValue extends StatelessWidget {
 
 /// Primary button with a built-in loading state, so taps are never "lost".
 class LoadingButton extends StatelessWidget {
-  const LoadingButton({super.key, required this.label, required this.onPressed, this.loading = false, this.icon});
+  const LoadingButton({super.key, required this.label, required this.onPressed, this.loading = false, this.icon, this.muted = false});
   final String label;
   final VoidCallback? onPressed;
   final bool loading;
   final IconData? icon;
+  final bool muted;
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +139,16 @@ class LoadingButton extends StatelessWidget {
             if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 8)],
             Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
           ]);
-    return FilledButton(onPressed: loading ? null : onPressed, child: child);
+    return FilledButton(
+      style: muted
+          ? FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFDCE9E8),
+              foregroundColor: AppColors.textMuted,
+            )
+          : null,
+      onPressed: loading ? null : onPressed,
+      child: child,
+    );
   }
 }
 

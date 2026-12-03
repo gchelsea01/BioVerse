@@ -12,6 +12,12 @@ class AuthService {
     return _store(data);
   }
 
+  Future<AuthResult> googleLogin(String idToken) async {
+    final data = await _api.post<Json>('/app/auth/google',
+        auth: false, body: {'id_token': idToken.trim(), 'device_info': 'android'});
+    return _store(data);
+  }
+
   Future<AuthResult> register({
     required String fullName,
     required String email,

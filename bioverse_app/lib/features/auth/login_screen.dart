@@ -21,8 +21,21 @@ class _LoginScreenState extends State<LoginScreen> {
   final _password = TextEditingController();
   bool _loading = false;
 
+  bool get _ready => _email.text.trim().isNotEmpty && _password.text.isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    _email.addListener(_onChanged);
+    _password.addListener(_onChanged);
+  }
+
+  void _onChanged() => setState(() {});
+
   @override
   void dispose() {
+    _email.removeListener(_onChanged);
+    _password.removeListener(_onChanged);
     _email.dispose();
     _password.dispose();
     super.dispose();
@@ -76,8 +89,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                LoadingButton(label: 'Log in', loading: _loading, onPressed: _submit),
-                const SizedBox(height: 24),
+                LoadingButton(label: 'Log in', loading: _loading, muted: !_ready, onPressed: _submit),
+                const GoogleAuthSection(),
+                const SizedBox(height: 20),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text("Don't have an account?", style: TextStyle(color: AppColors.textMuted)),
                   TextButton(

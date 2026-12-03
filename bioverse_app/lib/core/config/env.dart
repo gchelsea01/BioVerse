@@ -7,4 +7,8 @@ class Env {
     'API_BASE_URL',
     defaultValue: 'https://api.ourprojects.my.id/v1',
   );
+
+  static const googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+  );
 }

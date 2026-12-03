@@ -108,7 +108,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 12),
                 LoadingButton(label: 'Create account', loading: _loading, onPressed: _submit),
-                const SizedBox(height: 16),
+                const GoogleAuthSection(),
+                const SizedBox(height: 12),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   const Text('Already have an account?', style: TextStyle(color: AppColors.textMuted)),
                   TextButton(onPressed: () => Navigator.pop(context), child: const Text('Log in')),

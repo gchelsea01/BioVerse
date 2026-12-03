@@ -60,6 +60,11 @@ class Session extends ChangeNotifier {
     await _signedIn(result.user);
   }
 
+  Future<void> loginWithGoogle(String idToken) async {
+    final result = await services.auth.googleLogin(idToken);
+    await _signedIn(result.user);
+  }
+
   Future<void> register({required String fullName, required String email, required String password, String? referral}) async {
     final result = await services.auth.register(
       fullName: fullName,
