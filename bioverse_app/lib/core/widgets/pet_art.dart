@@ -18,8 +18,8 @@ String petAssetFor(String species) {
   };
 }
 
-/// Shows the pet mascot. Younger stages are drawn smaller, and a pet that
-/// needs care is shown slightly faded so its state is visible at a glance.
+/// Shows the pet mascot. Younger stages are drawn smaller with distinct stage
+/// rings/badges, and a pet that needs care is faded with a care indicator.
 class PetArt extends StatelessWidget {
   const PetArt({super.key, required this.species, this.stage = GrowthStage.adult, this.health = 100, this.size = 160});
 
@@ -30,17 +30,102 @@ class PetArt extends StatelessWidget {
 
   static const _stageScale = [0.62, 0.76, 0.9, 1.0];
 
+  static Color _stageRingColor(GrowthStage stage) => switch (stage) {
+        GrowthStage.hatchling => AppColors.mintStrong,
+        GrowthStage.juvenile => AppColors.accent,
+        GrowthStage.adult => AppColors.primary,
+        GrowthStage.elder => AppColors.coin,
+      };
+
   @override
   Widget build(BuildContext context) {
+    final needsCare = health < 40;
+    final showBadge = size >= 110;
+    final ringColor = _stageRingColor(stage);
+
     Widget art = SvgPicture.asset(petAssetFor(species), fit: BoxFit.contain);
-    if (health < 40) {
+    if (needsCare) {
       art = Opacity(opacity: 0.55, child: art);
     }
+
     return SizedBox.square(
       dimension: size,
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: FractionallySizedBox(widthFactor: _stageScale[stage.index], heightFactor: _stageScale[stage.index], child: art),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: size * 0.88,
+            height: size * 0.88,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  ringColor.withValues(alpha: stage == GrowthStage.elder ? 0.22 : 0.14),
+                  ringColor.withValues(alpha: 0.0),
+                ],
+              ),
+              border: stage.index >= GrowthStage.adult.index
+                  ? Border.all(
+                      color: ringColor.withValues(alpha: stage == GrowthStage.elder ? 0.55 : 0.28),
+                      width: stage == GrowthStage.elder ? 2.2 : 1.4,
+                    )
+                  : null,
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: FractionallySizedBox(
+              widthFactor: _stageScale[stage.index],
+              heightFactor: _stageScale[stage.index],
+              child: art,
+            ),
+          ),
+          if (showBadge)
+            Positioned(
+              top: 4,
+              left: 4,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.surface.withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: ringColor.withValues(alpha: 0.6)),
+                ),
+                child: Text(
+                  stage.label,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    color: stage == GrowthStage.elder ? AppColors.warning : AppColors.navy,
+                  ),
+                ),
+              ),
+            ),
+          if (needsCare)
+            Positioned(
+              top: 4,
+              right: 4,
+              child: Tooltip(
+                message: 'Needs care',
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.warningBg,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: AppColors.warning.withValues(alpha: 0.5)),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.water_drop_outlined, size: 12, color: AppColors.warning),
+                      SizedBox(width: 3),
+                      Text('Care', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.warning)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

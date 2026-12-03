@@ -66,6 +66,8 @@ class _PetBody extends StatelessWidget {
             Row(children: [
               _Tag(icon: Icons.favorite_rounded, label: pet.mood),
               const Spacer(),
+              const _Tag(icon: Icons.auto_awesome_rounded, label: 'Pet Status'),
+              const Spacer(),
               _Tag(icon: Icons.star_rounded, label: 'Level ${pet.level}'),
             ]),
             PetArt(species: pet.species, stage: pet.stage, health: pet.health, size: 180),
@@ -98,6 +100,8 @@ class _PetBody extends StatelessWidget {
       _CareActions(pet: pet),
       const SizedBox(height: 16),
       const _HowItGrows(),
+      const SizedBox(height: 12),
+      _SpeciesFieldGuide(pet: pet),
       const SizedBox(height: 16),
       _StreakCard(streak: streak),
       const SizedBox(height: 8),
@@ -271,6 +275,71 @@ class _HowItGrows extends StatelessWidget {
         row(Icons.local_fire_department_rounded, 'Streaks', 'Care for your pet or finish a mission each day to grow your streak.'),
         row(Icons.storefront_rounded, 'Shop', 'Spend points on accessories, backgrounds, and streak freezes.'),
       ]),
+    );
+  }
+}
+
+class _SpeciesFieldGuide extends StatelessWidget {
+  const _SpeciesFieldGuide({required this.pet});
+  final VirtualPet pet;
+
+  static (String title, String summary, String role) _factsFor(VirtualPet pet) {
+    final eco = pet.ecosystem.name;
+    if (eco == 'tree') {
+      return (
+        pet.coralType.isEmpty ? 'Tropical Rainforest Canopy' : pet.coralType,
+        'Native dipterocarp and fruit-bearing trees anchor hillside soil, shelter endemic birds, and lock carbon for decades.',
+        'Watershed protection • Carbon sequestration',
+      );
+    }
+    if (eco == 'mangrove') {
+      return (
+        pet.coralType.isEmpty ? 'Rhizophora Mangrove' : pet.coralType,
+        'Interlocking coastal prop roots absorb storm surge energy, trap sediment, and create nursery lagoons for juvenile reef fish.',
+        'Blue carbon sink • Coastal wave buffer',
+      );
+    }
+    return (
+      pet.coralType.isEmpty ? 'Acropora Coral' : pet.coralType,
+      'Branching Acropora corals build shallow sunlit reef structures where tiny symbiotic algae nourish the colony and shelter fish.',
+      'Reef architecture • Marine biodiversity hotspot',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final (title, summary, role) = _factsFor(pet);
+    return Panel(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 56,
+            height: 88,
+            decoration: BoxDecoration(
+              color: AppColors.mint,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.border),
+            ),
+            alignment: Alignment.center,
+            child: PetArt(species: pet.species, stage: GrowthStage.adult, size: 48),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+                Text(summary, style: t.bodySmall?.copyWith(color: AppColors.textMuted, height: 1.45)),
+                const SizedBox(height: 6),
+                Text(role, style: t.labelSmall?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
