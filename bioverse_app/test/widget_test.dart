@@ -2,10 +2,14 @@ import 'package:bioverse_app/core/theme/app_theme.dart';
 import 'package:bioverse_app/core/utils/format.dart';
 import 'package:bioverse_app/core/widgets/net_image.dart';
 import 'package:bioverse_app/core/widgets/pet_art.dart';
+import 'package:bioverse_app/features/auth/login_screen.dart';
 import 'package:bioverse_app/models/conservation.dart';
 import 'package:bioverse_app/models/gamification.dart';
+import 'package:bioverse_app/state/services.dart';
+import 'package:bioverse_app/state/session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 void main() {
   test('project parses API decimals and computes progress', () {
@@ -56,5 +60,30 @@ void main() {
       home: Scaffold(body: Column(children: [NetImage('https://images.unsplash.com/photo-1', height: 100, width: double.infinity)])),
     ));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('PetArt renders stage badges and low-health care indicator', (tester) async {
+    for (final stage in GrowthStage.values) {
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(body: PetArt(species: 'coral', stage: stage, health: 25)),
+      ));
+      await tester.pump();
+      expect(find.text(stage.label), findsOneWidget);
+      expect(find.text('Care'), findsOneWidget);
+    }
+  });
+
+  testWidgets('LoginScreen shows Google sign-in alongside email login', (tester) async {
+    final session = Session(Services.create());
+    await tester.pumpWidget(
+      ChangeNotifierProvider<Session>.value(
+        value: session,
+        child: MaterialApp(theme: AppTheme.light(), home: const LoginScreen()),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Log in'), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
   });
 }
