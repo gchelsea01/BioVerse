@@ -1,0 +1,33 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="honey_c" x1="0" y1="8" x2="0" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE07A"/><stop offset="1" stop-color="#E6951A"/></linearGradient></defs>
+<ellipse cx="24" cy="43.2" rx="15" ry="2.6" fill="#6A6A6A" fill-opacity="0.22"/>
+<polygon points="20.93,13.2 17.12,15.4 13.31,13.2 13.31,8.8 17.12,6.6 20.93,8.8" fill="url(#honey_c)" stroke="#B86E10" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="28.55,13.2 24.74,15.4 20.93,13.2 20.93,8.8 24.74,6.6 28.55,8.8" fill="url(#honey_c)" stroke="#B86E10" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="17.12,19.8 13.31,22 9.5,19.8 9.5,15.4 13.31,13.2 17.12,15.4" fill="url(#honey_c)" stroke="#B86E10" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="24.74,19.8 20.93,22 17.12,19.8 17.12,15.4 20.93,13.2 24.74,15.4" fill="url(#honey_c)" stroke="#B86E10" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="32.36,19.8 28.55,22 24.74,19.8 24.74,15.4 28.55,13.2 32.36,15.4" fill="url(#honey_c)" stroke="#B86E10" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="39.98,19.8 36.17,22 32.36,19.8 32.36,15.4 36.17,13.2 39.98,15.4" fill="url(#honey_c)" stroke="#B86E10" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="13.31,26.4 9.5,28.6 5.69,26.4 5.69,22 9.5,19.8 13.31,22" fill="url(#honey_c)" stroke="#B86E10" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="20.93,26.4 17.12,28.6 13.31,26.4 13.31,22 17.12,19.8 20.93,22" fill="url(#honey_c)" stroke="#B86E10" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="28.55,26.4 24.74,28.6 20.93,26.4 20.93,22 24.74,19.8 28.55,22" fill="url(#honey_c)" stroke="#B86E10" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="36.17,26.4 32.36,28.6 28.55,26.4 28.55,22 32.36,19.8 36.17,22" fill="url(#honey_c)" stroke="#B86E10" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="17.12,33 13.31,35.2 9.5,33 9.5,28.6 13.31,26.4 17.12,28.6" fill="url(#honey_c)" stroke="#B86E10" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="24.74,33 20.93,35.2 17.12,33 17.12,28.6 20.93,26.4 24.74,28.6" fill="url(#honey_c)" stroke="#B86E10" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="32.36,33 28.55,35.2 24.74,33 24.74,28.6 28.55,26.4 32.36,28.6" fill="url(#honey_c)" stroke="#B86E10" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="17.12" cy="11" r="2.42" fill="#D9820F" opacity="0.35"/>
+<circle cx="24.74" cy="11" r="2.73" fill="#FFF1B8" opacity="0.85"/>
+<circle cx="13.31" cy="17.6" r="2.42" fill="#D9820F" opacity="0.35"/>
+<circle cx="20.93" cy="17.6" r="2.42" fill="#D9820F" opacity="0.35"/>
+<circle cx="28.55" cy="17.6" r="2.73" fill="#FFF1B8" opacity="0.85"/>
+<circle cx="36.17" cy="17.6" r="2.42" fill="#D9820F" opacity="0.35"/>
+<circle cx="9.5" cy="24.2" r="2.42" fill="#D9820F" opacity="0.35"/>
+<circle cx="17.12" cy="24.2" r="2.73" fill="#FFF1B8" opacity="0.85"/>
+<circle cx="24.74" cy="24.2" r="2.42" fill="#D9820F" opacity="0.35"/>
+<circle cx="32.36" cy="24.2" r="2.42" fill="#D9820F" opacity="0.35"/>
+<circle cx="13.31" cy="30.8" r="2.73" fill="#FFF1B8" opacity="0.85"/>
+<circle cx="20.93" cy="30.8" r="2.42" fill="#D9820F" opacity="0.35"/>
+<circle cx="28.55" cy="30.8" r="2.42" fill="#D9820F" opacity="0.35"/>
+<path d="M20 33C20 37 21.5 38.5 21.5 40.5C21.5 42.2 18.5 42.2 18.5 40.5C18.5 38.5 20 37 20 33Z" fill="#F5A623" stroke="#B86E10" stroke-width="0.45" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="13" cy="10" rx="2.2" ry="0.9" fill="#FFFFFF" transform="rotate(-20 13 10)" opacity="0.6"/>
+<ellipse cx="19.6" cy="39.6" rx="0.5" ry="0.8" fill="#FFFFFF" opacity="0.8"/>
+</svg>

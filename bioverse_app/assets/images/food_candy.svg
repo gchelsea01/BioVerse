@@ -1,0 +1,11 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="candy_w" x1="0" y1="14" x2="0" y2="34" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9FE3F0"/><stop offset="1" stop-color="#3BB2C9"/></linearGradient><radialGradient id="candy_c" cx="21" cy="20" r="11" fx="20" fy="19" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.35" stop-color="#FFD3E2"/><stop offset="1" stop-color="#F07AA4"/></radialGradient><clipPath id="candy_k"><circle cx="24" cy="24" r="9.5"/></clipPath></defs>
+<ellipse cx="24" cy="43.2" rx="14" ry="2.6" fill="#6A6A6A" fill-opacity="0.22"/>
+<path d="M15 24L5 15.5C3.5 19 3.5 29 5 32.5Z" fill="url(#candy_w)" stroke="#2A8CA3" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M13 24L6.5 19M13 24L6.5 29" fill="none" stroke="#E6FAFD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+<path d="M33 24L43 15.5C44.5 19 44.5 29 43 32.5Z" fill="url(#candy_w)" stroke="#2A8CA3" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M35 24L41.5 19M35 24L41.5 29" fill="none" stroke="#E6FAFD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+<circle cx="24" cy="24" r="9.5" fill="url(#candy_c)" stroke="#C94B7C" stroke-width="0.55"/>
+<g clip-path="url(#candy_k)"><path d="M26 24Q30.89 29.79 36.22 28.45" stroke="#E8487E" stroke-width="2" fill="none"/><path d="M25 25.73Q22.44 32.86 26.26 36.8" stroke="#E8487E" stroke-width="2" fill="none"/><path d="M23 25.73Q15.54 27.08 14.04 32.36" stroke="#E8487E" stroke-width="2" fill="none"/><path d="M22 24Q17.11 18.21 11.78 19.55" stroke="#E8487E" stroke-width="2" fill="none"/><path d="M23 22.27Q25.56 15.14 21.74 11.2" stroke="#E8487E" stroke-width="2" fill="none"/><path d="M25 22.27Q32.46 20.92 33.96 15.64" stroke="#E8487E" stroke-width="2" fill="none"/></g>
+<ellipse cx="20.5" cy="19.5" rx="2.8" ry="1.3" fill="#FFFFFF" transform="rotate(-35 20.5 19.5)" opacity="0.75"/>
+</svg>

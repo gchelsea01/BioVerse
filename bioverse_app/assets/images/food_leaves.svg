@@ -1,0 +1,14 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="leaves_g" x1="0" y1="6" x2="0" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#CBF59A"/><stop offset="1" stop-color="#4DAA45"/></linearGradient><linearGradient id="leaves_y" x1="0" y1="4" x2="0" y2="20" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F7A07E"/><stop offset="1" stop-color="#C8DE7A"/></linearGradient></defs>
+<ellipse cx="24" cy="43.2" rx="12" ry="2.6" fill="#6A6A6A" fill-opacity="0.22"/>
+<path d="M24 43C24.5 36 24.2 28 25.5 20" fill="none" stroke="#7A5A34" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24.5 34C21.78 25.59 11.18 21.1 8 22C8.12 25.3 15.67 34.01 24.5 34Z" fill="url(#leaves_g)" stroke="#2F7E35" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24.5 34L9.98 23.44" fill="none" stroke="#EAFCD6" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+<path d="M24.8 30C33.19 30.65 40.38 22.71 40.5 19.5C37.48 18.39 27.4 22 24.8 30Z" fill="url(#leaves_g)" stroke="#2F7E35" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24.8 30L38.62 20.76" fill="none" stroke="#EAFCD6" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+<path d="M25 24C25.85 16.58 19.26 9.42 16.5 9C15.44 11.58 18.2 20.92 25 24Z" fill="url(#leaves_g)" stroke="#2F7E35" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M25 24L17.52 10.8" fill="none" stroke="#EAFCD6" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+<path d="M25.6 20.5C30.14 15.8 31.79 6.55 31 4.5C29.13 5.65 24.84 14 25.6 20.5Z" fill="url(#leaves_y)" stroke="#B9663E" stroke-width="0.45" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="14" cy="24" rx="2.2" ry="0.8" fill="#FFFFFF" transform="rotate(35 14 24)" opacity="0.5"/>
+<ellipse cx="34" cy="21" rx="2.2" ry="0.8" fill="#FFFFFF" transform="rotate(-30 34 21)" opacity="0.5"/>
+</svg>

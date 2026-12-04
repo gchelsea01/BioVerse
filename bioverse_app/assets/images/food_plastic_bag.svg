@@ -1,0 +1,23 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="bag_f" x1="0" y1="6" x2="0" y2="34" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/><stop offset="1" stop-color="#CBE7F2" stop-opacity="0.6"/></linearGradient></defs>
+<ellipse cx="24" cy="43.2" rx="12" ry="2.6" fill="#6A6A6A" fill-opacity="0.22"/>
+<path d="M14 27C12 32 15 36 13 42" fill="none" stroke="#9EC9DA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+<path d="M14 27C12 32 15 36 13 42" fill="none" stroke="#F4FBFE" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M19 29C18 34 21 37 19.5 42.5" fill="none" stroke="#9EC9DA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+<path d="M19 29C18 34 21 37 19.5 42.5" fill="none" stroke="#F4FBFE" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M25 29.5C26 34 23.5 38 25.5 42.5" fill="none" stroke="#9EC9DA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+<path d="M25 29.5C26 34 23.5 38 25.5 42.5" fill="none" stroke="#F4FBFE" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M30 29C32 33 29.5 37 32 41" fill="none" stroke="#9EC9DA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+<path d="M30 29C32 33 29.5 37 32 41" fill="none" stroke="#F4FBFE" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M35 27C37 31 35 35 37 39" fill="none" stroke="#9EC9DA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+<path d="M35 27C37 31 35 35 37 39" fill="none" stroke="#F4FBFE" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M15 13C13 6 19 4.5 19.5 11" fill="none" stroke="#B6D8E6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28.5 11C29 4.5 35 6 33 13" fill="none" stroke="#B6D8E6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 9C26.67 9 29.83 9.17 32 10.5C34.17 11.83 36 14.58 37 17C38 19.42 38.25 22.92 38 25C37.75 27.08 36.92 29 35.5 29.5C34.08 30 31.42 27.92 29.5 28C27.58 28.08 25.83 30 24 30C22.17 30 20.42 28.08 18.5 28C16.58 27.92 13.92 30 12.5 29.5C11.08 29 10.25 27.08 10 25C9.75 22.92 10 19.42 11 17C12 14.58 13.83 11.83 16 10.5C18.17 9.17 21.33 9 24 9Z" fill="url(#bag_f)" stroke="#8EBFD3" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M17 13C18.5 18 18 23 16.5 27" fill="none" stroke="#A9D2E2" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<path d="M24 12C25 18 24.5 23 24 28.5" fill="none" stroke="#A9D2E2" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<path d="M31 13C30 18 30.5 23 32 27" fill="none" stroke="#A9D2E2" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<path d="M13 21C20 22 28 22 36 20.5" fill="none" stroke="#A9D2E2" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<ellipse cx="16" cy="15.5" rx="2.8" ry="1.2" fill="#FFFFFF" transform="rotate(-40 16 15.5)" opacity="0.9"/>
+<ellipse cx="33.5" cy="22" rx="0.7" ry="2" fill="#FFFFFF" transform="rotate(10 33.5 22)" opacity="0.8"/>
+</svg>
