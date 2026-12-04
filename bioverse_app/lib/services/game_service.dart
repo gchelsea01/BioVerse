@@ -1,4 +1,5 @@
 import '../core/network/api_client.dart';
+import '../core/network/api_exception.dart';
 import '../models/gamification.dart';
 import '../models/json.dart';
 
@@ -15,10 +16,16 @@ class GameService {
   /// [species] is a `species_id` from [species()]; [displayName] goes to the
   /// backend's required `coral_type` field.
   Future<VirtualPet> createPet({required String name, required String species, required String displayName}) async =>
-      VirtualPet.fromJson(await _api.post<Json>('/app/pets',
-          body: {'pet_name': name.trim(), 'pet_species': species, 'coral_type': displayName}));
+      VirtualPet.fromJson(
+        await _api.post<Json>(
+          '/app/pets',
+          body: {'pet_name': name.trim(), 'pet_species': species, 'coral_type': displayName},
+        ),
+      );
 
-  /// [type] is `feed`, `clean`, or `pet`. The API returns the updated pet.
+  /// [type] is `feed`, `clean`, or `play`. The API returns the updated pet
+  /// (+10 health, +10 XP), or HTTP 429 `PET_RESTING` while the pet is on its
+  /// short cooldown (see [isPetResting]).
   Future<VirtualPet> interact(VirtualPet pet, String type) async {
     final j = await _api.post<Json>('/app/pets/${pet.id}/interact', body: {'interaction_type': type});
     if (j['id'] != null) return VirtualPet.fromJson(j);
@@ -27,6 +34,13 @@ class GameService {
       xp: integer(j, 'experience_points', pet.xp),
       level: integer(j, 'level', pet.level),
     );
+  }
+
+  /// True when [error] is the backend's per-pet care cooldown (HTTP 429
+  /// `PET_RESTING`), which the UI shows as a friendly note, not an error.
+  static bool isPetResting(Object error) {
+    final e = ApiException.from(error);
+    return e.code == 'PET_RESTING' || e.statusCode == 429;
   }
 
   Future<VirtualPet> equip(String petId, String productId) async =>
@@ -56,27 +70,28 @@ class GameService {
       final prev = latest[id];
       if (prev == null || (s.createdAt?.isAfter(prev.createdAt ?? DateTime(0)) ?? false)) latest[id] = s;
     }
-    return Paged(
-      [
-        for (final m in page.items)
-          if (m.completedToday || m.lastStatus != null || latest[m.id] == null)
-            m
-          else
-            m.withProgress(
-              completedToday: isToday(latest[m.id]!.createdAt) && latest[m.id]!.status != 'rejected',
-              lastStatus: latest[m.id]!.status,
-            ),
-      ],
-      page.nextCursor,
-    );
+    return Paged([
+      for (final m in page.items)
+        if (m.completedToday || m.lastStatus != null || latest[m.id] == null)
+          m
+        else
+          m.withProgress(
+            completedToday: isToday(latest[m.id]!.createdAt) && latest[m.id]!.status != 'rejected',
+            lastStatus: latest[m.id]!.status,
+          ),
+    ], page.nextCursor);
   }
 
   Future<List<MissionSubmission>> mySubmissions() async =>
       Paged.from(await _api.get('/app/mission-submissions/my', query: {'limit': 50}), MissionSubmission.fromJson).items;
 
   Future<MissionSubmission> submitMission(String missionId, String proofKey, {String? petId}) async =>
-      MissionSubmission.fromJson(await _api.post<Json>('/app/missions/$missionId/submit',
-          body: {'proof_object_key': proofKey, 'pet_id': ?petId}));
+      MissionSubmission.fromJson(
+        await _api.post<Json>(
+          '/app/missions/$missionId/submit',
+          body: {'proof_object_key': proofKey, 'pet_id': ?petId},
+        ),
+      );
 
   Future<MissionSubmission> submission(String id) async =>
       MissionSubmission.fromJson(await _api.get<Json>('/app/mission-submissions/$id'));
@@ -87,10 +102,10 @@ class GameService {
   Future<void> useStreakFreeze() => _api.post('/app/inventory/streak-freeze/use');
 
   Future<List<LeaderboardEntry>> leaderboard({String period = 'all_time', String? category}) async => Paged.from(
-        await _api.get('/app/leaderboard', query: {'period': period, 'category': category, 'limit': 50}),
-        LeaderboardEntry.fromJson,
-        key: 'rankings',
-      ).items;
+    await _api.get('/app/leaderboard', query: {'period': period, 'category': category, 'limit': 50}),
+    LeaderboardEntry.fromJson,
+    key: 'rankings',
+  ).items;
 
   // Shop & inventory
   Future<List<ShopProduct>> products() async =>
@@ -98,8 +113,11 @@ class GameService {
 
   /// Buys with points; returns the remaining points balance.
   Future<int> buy(String productId) async {
-    final j = await _api.post<Json>('/app/shop/buy',
-        headers: {'Idempotency-Key': ApiClient.idempotencyKey()}, body: {'product_id': productId});
+    final j = await _api.post<Json>(
+      '/app/shop/buy',
+      headers: {'Idempotency-Key': ApiClient.idempotencyKey()},
+      body: {'product_id': productId},
+    );
     return integer(j, 'remaining_points_balance');
   }
 

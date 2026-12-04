@@ -5,18 +5,30 @@ import '../../models/conservation.dart';
 import '../../models/gamification.dart';
 import '../theme/app_colors.dart';
 
-/// Reef species that use the pink coral mascot; other ocean species use blue.
-const _pinkSpecies = {'clownfish', 'seahorse'};
+/// Species (ids from `/pets/species`) that have their own mascot at
+/// `assets/images/pet_<id>.svg`.
+const petMascots = {
+  'turtle',
+  'clownfish',
+  'manta_ray',
+  'crab',
+  'seahorse',
+  'hornbill',
+  'deer',
+  'orangutan',
+  'sun_bear',
+};
 
-/// Mascot artwork (from the design team) for a pet species.
-String petAssetFor(String species) {
-  final eco = PetSpecies.ecosystemFor(species);
-  return switch (eco) {
-    Ecosystem.tree => 'assets/images/pet_tree.svg',
-    Ecosystem.mangrove => 'assets/images/pet_coral_green.svg',
-    Ecosystem.coral => _pinkSpecies.contains(species) ? 'assets/images/pet_coral_pink.svg' : 'assets/images/pet_coral_blue.svg',
-  };
-}
+/// Mascot artwork for a pet species. Legacy ecosystem ids (`coral`,
+/// `mangrove`, `tree`) and unknown species use the ecosystem mascot.
+String petAssetFor(String species) =>
+    petMascots.contains(species) ? 'assets/images/pet_$species.svg' : _ecosystemAsset(species);
+
+String _ecosystemAsset(String species) => switch (PetSpecies.ecosystemFor(species)) {
+  Ecosystem.tree => 'assets/images/pet_tree.svg',
+  Ecosystem.mangrove => 'assets/images/pet_coral_green.svg',
+  Ecosystem.coral => 'assets/images/pet_coral_blue.svg',
+};
 
 /// Shows the pet mascot. Younger stages are drawn smaller with distinct stage
 /// rings/badges, and a pet that needs care is faded with a care indicator.
@@ -31,11 +43,11 @@ class PetArt extends StatelessWidget {
   static const _stageScale = [0.62, 0.76, 0.9, 1.0];
 
   static Color _stageRingColor(GrowthStage stage) => switch (stage) {
-        GrowthStage.hatchling => AppColors.mintStrong,
-        GrowthStage.juvenile => AppColors.accent,
-        GrowthStage.adult => AppColors.primary,
-        GrowthStage.elder => AppColors.coin,
-      };
+    GrowthStage.hatchling => AppColors.mintStrong,
+    GrowthStage.juvenile => AppColors.accent,
+    GrowthStage.adult => AppColors.primary,
+    GrowthStage.elder => AppColors.coin,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +55,12 @@ class PetArt extends StatelessWidget {
     final showBadge = size >= 110;
     final ringColor = _stageRingColor(stage);
 
-    Widget art = SvgPicture.asset(petAssetFor(species), fit: BoxFit.contain);
+    // Falls back to the ecosystem mascot if a species' art fails to load.
+    Widget art = SvgPicture.asset(
+      petAssetFor(species),
+      fit: BoxFit.contain,
+      errorBuilder: (_, _, _) => SvgPicture.asset(_ecosystemAsset(species), fit: BoxFit.contain),
+    );
     if (needsCare) {
       art = Opacity(opacity: 0.55, child: art);
     }
@@ -119,7 +136,10 @@ class PetArt extends StatelessWidget {
                     children: [
                       Icon(Icons.water_drop_outlined, size: 12, color: AppColors.warning),
                       SizedBox(width: 3),
-                      Text('Care', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.warning)),
+                      Text(
+                        'Care',
+                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.warning),
+                      ),
                     ],
                   ),
                 ),
@@ -148,42 +168,44 @@ class HabitatBackground extends StatelessWidget {
     };
     final props = switch (ecosystem) {
       Ecosystem.coral => [
-          _Prop('deco_bubble_shadow', left: 14, top: 12, size: 26),
-          _Prop('deco_bubble', right: 22, top: 30, size: 18),
-          _Prop('deco_starfish', left: 10, bottom: 6, size: 42),
-          _Prop('deco_shell', right: 12, bottom: 6, size: 36),
-        ],
+        _Prop('deco_bubble_shadow', left: 14, top: 12, size: 26),
+        _Prop('deco_bubble', right: 22, top: 30, size: 18),
+        _Prop('deco_starfish', left: 10, bottom: 6, size: 42),
+        _Prop('deco_shell', right: 12, bottom: 6, size: 36),
+      ],
       Ecosystem.mangrove => [
-          _Prop('deco_bubble', right: 20, top: 14, size: 20),
-          _Prop('deco_bush', left: 6, bottom: 4, size: 52),
-          _Prop('deco_shell', right: 14, bottom: 6, size: 30),
-        ],
+        _Prop('deco_bubble', right: 20, top: 14, size: 20),
+        _Prop('deco_bush', left: 6, bottom: 4, size: 52),
+        _Prop('deco_shell', right: 14, bottom: 6, size: 30),
+      ],
       Ecosystem.tree => [
-          _Prop('deco_sunflower', right: 16, top: 14, size: 30),
-          _Prop('deco_bush', left: 6, bottom: 4, size: 56),
-          _Prop('deco_bush', right: 8, bottom: 4, size: 44),
-        ],
+        _Prop('deco_sunflower', right: 16, top: 14, size: 30),
+        _Prop('deco_bush', left: 6, bottom: 4, size: 56),
+        _Prop('deco_bush', right: 8, bottom: 4, size: 44),
+      ],
     };
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
-      child: Stack(children: [
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors),
+              ),
             ),
           ),
-        ),
-        for (final p in props)
-          Positioned(
-            left: p.left,
-            right: p.right,
-            top: p.top,
-            bottom: p.bottom,
-            child: SvgPicture.asset('assets/images/${p.name}.svg', width: p.size, height: p.size),
-          ),
-        child,
-      ]),
+          for (final p in props)
+            Positioned(
+              left: p.left,
+              right: p.right,
+              top: p.top,
+              bottom: p.bottom,
+              child: SvgPicture.asset('assets/images/${p.name}.svg', width: p.size, height: p.size),
+            ),
+          child,
+        ],
+      ),
     );
   }
 }
