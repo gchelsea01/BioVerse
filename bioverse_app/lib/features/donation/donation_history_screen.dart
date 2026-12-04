@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/spacing.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/async_view.dart';
 import '../../core/widgets/badges.dart';
@@ -57,7 +58,7 @@ class _AdoptedTab extends StatelessWidget {
       builder: (context, page, reload) => RefreshIndicator(
         onRefresh: reload,
         child: ListView.separated(
-          padding: const EdgeInsets.all(16),
+          padding: Insets.page,
           itemCount: page.items.length,
           separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (_, i) => _AdoptedCard(unit: page.items[i]),
@@ -173,7 +174,7 @@ class _TransactionsTabState extends State<_TransactionsTab> {
       children: [
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          padding: const EdgeInsets.fromLTRB(Gap.page, Gap.md, Gap.page, Gap.xs),
           child: Row(
             children: [
               for (final (value, label) in [
@@ -206,13 +207,15 @@ class _TransactionsTabState extends State<_TransactionsTab> {
             builder: (context, page, reload) => RefreshIndicator(
               onRefresh: reload,
               child: ListView.separated(
-                padding: const EdgeInsets.all(16),
+                padding: Insets.page,
                 itemCount: page.items.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (_, i) {
                   final d = page.items[i];
                   final amount = d.pointsBurned > 0 && d.netAmount == 0
                       ? '${Fmt.number(d.pointsBurned)} pts'
+                      : d.settlementAmount > 0
+                      ? Fmt.money(d.settlementAmount, d.settlementCurrency)
                       : Fmt.money(d.grossAmount, d.currency);
                   return Panel(
                     onTap: () => d.isPending

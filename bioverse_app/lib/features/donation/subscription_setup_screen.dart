@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/spacing.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/async_view.dart';
 import '../../core/widgets/common.dart';
@@ -70,14 +71,14 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
         builder: (context, plans, _) {
           _planId ??= plans.first.id;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            padding: Insets.page,
             children: [
               const _HowItWorks(),
               const SizedBox(height: 20),
               Text('Choose a plan', style: t.titleLarge),
               const SizedBox(height: 10),
               for (final plan in plans) ...[
-                _PlanTile(
+                _PlanChoice(
                   plan: plan,
                   currency: currency,
                   selected: plan.id == _planId,
@@ -127,7 +128,7 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          padding: Insets.bottomBar,
           child: LoadingButton(
             label: 'Start monthly support',
             loading: _loading,
@@ -183,74 +184,6 @@ class _HowItWorks extends StatelessWidget {
           step(3, 'We charge automatically', 'Each period funds care and monitoring for your units.'),
           step(4, 'Stay in control', 'Pause, resume, or cancel anytime in Profile → Monthly support.'),
         ],
-      ),
-    );
-  }
-}
-
-class _PlanTile extends StatelessWidget {
-  const _PlanTile({required this.plan, required this.currency, required this.selected, required this.onTap});
-  final SubscriptionPlan plan;
-  final String currency;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final price = priceIn(plan.prices, currency);
-    return Material(
-      color: selected ? AppColors.mint : AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                color: selected ? AppColors.primary : AppColors.textMuted,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(plan.name, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                    if (plan.benefits.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(
-                          plan.benefits.map(Fmt.enumLabel).join(' • '),
-                          style: t.bodySmall?.copyWith(color: AppColors.textMuted),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              if (price != null)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      Fmt.money(price.amount, price.currency),
-                      style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    Text(
-                      '/ ${plan.interval.replaceAll('ly', '')}',
-                      style: t.bodySmall?.copyWith(color: AppColors.textMuted),
-                    ),
-                  ],
-                ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -320,6 +253,41 @@ class _SubscribedScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _PlanChoice extends StatelessWidget {
+  const _PlanChoice({required this.plan, required this.currency, required this.selected, required this.onTap});
+  final SubscriptionPlan plan;
+  final String currency;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final price = priceIn(plan.prices, currency);
+    return ChoiceTile(
+      selected: selected,
+      title: plan.name,
+      subtitle: plan.benefits.isEmpty ? null : plan.benefits.map(Fmt.enumLabel).join(', '),
+      onTap: onTap,
+      trailing: price == null
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  Fmt.money(price.amount, price.currency),
+                  style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                Text(
+                  'per ${plan.interval.replaceAll('ly', '')}',
+                  style: t.bodySmall?.copyWith(color: AppColors.textMuted),
+                ),
+              ],
+            ),
     );
   }
 }

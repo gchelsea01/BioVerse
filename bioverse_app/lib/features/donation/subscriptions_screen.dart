@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/spacing.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/async_view.dart';
 import '../../core/widgets/badges.dart';
@@ -73,7 +74,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
         builder: (context, subs, reload) => RefreshIndicator(
           onRefresh: reload,
           child: ListView.separated(
-            padding: const EdgeInsets.all(16),
+            padding: Insets.page,
             itemCount: subs.length,
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (_, i) {

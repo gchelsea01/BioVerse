@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/spacing.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/badges.dart';
 import '../../core/widgets/common.dart';
@@ -69,14 +70,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final points = context.watch<Session>().points;
+    final session = context.watch<Session>();
+    final points = session.points;
     final enoughPoints = points >= _pointsNeeded && _pointsNeeded > 0;
     final total = p.pricePerUnit * widget.quantity;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Payment')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: Insets.page,
         children: [
           Panel(
             child: Column(
@@ -104,7 +106,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 const KeyValue('Donation type', 'One-time'),
                 KeyValue(
                   'Total',
-                  _method == PayMethod.points ? '${Fmt.number(_pointsNeeded)} points' : Fmt.money(total, p.currency),
+                  _method == PayMethod.points
+                      ? '${Fmt.number(_pointsNeeded)} points'
+                      : session.price(total, p.currency),
                   bold: true,
                 ),
               ],
@@ -113,19 +117,25 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           const SizedBox(height: 20),
           Text('Payment method', style: t.titleLarge),
           const SizedBox(height: 10),
-          _MethodTile(
-            method: PayMethod.qris,
-            selected: _method,
-            subtitle: 'Scan with any banking or e-wallet app',
-            icon: Icons.qr_code_2_rounded,
-            onTap: () => setState(() => _method = PayMethod.qris),
+          Padding(
+            padding: const EdgeInsets.only(bottom: Gap.sm),
+            child: ChoiceTile(
+              selected: _method == PayMethod.qris,
+              title: PayMethod.qris.label,
+              subtitle: 'Scan with any banking or e-wallet app',
+              icon: Icons.qr_code_2_rounded,
+              onTap: () => setState(() => _method = PayMethod.qris),
+            ),
           ),
-          _MethodTile(
-            method: PayMethod.virtualAccount,
-            selected: _method,
-            subtitle: 'Transfer from BCA, BRI, BNI, Mandiri, or Permata',
-            icon: Icons.account_balance_rounded,
-            onTap: () => setState(() => _method = PayMethod.virtualAccount),
+          Padding(
+            padding: const EdgeInsets.only(bottom: Gap.sm),
+            child: ChoiceTile(
+              selected: _method == PayMethod.virtualAccount,
+              title: PayMethod.virtualAccount.label,
+              subtitle: 'Transfer from BCA, BRI, BNI, Mandiri, or Permata',
+              icon: Icons.account_balance_rounded,
+              onTap: () => setState(() => _method = PayMethod.virtualAccount),
+            ),
           ),
           if (_method == PayMethod.virtualAccount)
             Padding(
@@ -147,22 +157,28 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ],
               ),
             ),
-          _MethodTile(
-            method: PayMethod.ewallet,
-            selected: _method,
-            subtitle: 'OVO, DANA, ShopeePay, and more',
-            icon: Icons.account_balance_wallet_rounded,
-            onTap: () => setState(() => _method = PayMethod.ewallet),
+          Padding(
+            padding: const EdgeInsets.only(bottom: Gap.sm),
+            child: ChoiceTile(
+              selected: _method == PayMethod.ewallet,
+              title: PayMethod.ewallet.label,
+              subtitle: 'OVO, DANA, ShopeePay, and more',
+              icon: Icons.account_balance_wallet_rounded,
+              onTap: () => setState(() => _method = PayMethod.ewallet),
+            ),
           ),
-          _MethodTile(
-            method: PayMethod.points,
-            selected: _method,
-            subtitle: enoughPoints
-                ? 'You have ${Fmt.number(points)} points'
-                : 'Needs ${Fmt.number(_pointsNeeded)} points, you have ${Fmt.number(points)}',
-            icon: Icons.toll_rounded,
-            enabled: enoughPoints,
-            onTap: () => setState(() => _method = PayMethod.points),
+          Padding(
+            padding: const EdgeInsets.only(bottom: Gap.sm),
+            child: ChoiceTile(
+              selected: _method == PayMethod.points,
+              title: PayMethod.points.label,
+              subtitle: enoughPoints
+                  ? 'You have ${Fmt.number(points)} points'
+                  : 'Needs ${Fmt.number(_pointsNeeded)} points, you have ${Fmt.number(points)}',
+              icon: Icons.toll_rounded,
+              enabled: enoughPoints,
+              onTap: () => setState(() => _method = PayMethod.points),
+            ),
           ),
           if (_method == PayMethod.points)
             Panel(
@@ -192,56 +208,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          padding: Insets.bottomBar,
           child: LoadingButton(
-            label: _method == PayMethod.points ? 'Confirm donation' : 'Pay ${Fmt.money(total, p.currency)}',
+            label: _method == PayMethod.points ? 'Confirm donation' : 'Pay ${session.price(total, p.currency)}',
             loading: _loading,
             onPressed: (_method == PayMethod.points && !enoughPoints) ? null : _pay,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MethodTile extends StatelessWidget {
-  const _MethodTile({
-    required this.method,
-    required this.selected,
-    required this.subtitle,
-    required this.icon,
-    required this.onTap,
-    this.enabled = true,
-  });
-
-  final PayMethod method;
-  final PayMethod selected;
-  final String subtitle;
-  final IconData icon;
-  final VoidCallback onTap;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    final isSelected = method == selected;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: isSelected ? AppColors.mint : AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: isSelected ? AppColors.primary : AppColors.border, width: isSelected ? 2 : 1),
-        ),
-        child: ListTile(
-          enabled: enabled,
-          onTap: enabled ? onTap : null,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          leading: Icon(icon, color: enabled ? AppColors.primary : AppColors.textMuted),
-          title: Text(method.label, style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text(subtitle),
-          trailing: Icon(
-            isSelected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-            color: isSelected ? AppColors.primary : AppColors.textMuted,
           ),
         ),
       ),
