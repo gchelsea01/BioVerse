@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/spacing.dart';
 import '../../core/widgets/async_view.dart';
 import '../../core/widgets/common.dart';
 import '../../models/gamification.dart';
@@ -28,7 +29,7 @@ class MissionsScreen extends StatelessWidget {
         builder: (context, page, reload) => RefreshIndicator(
           onRefresh: reload,
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: Insets.page,
             children: [
               Panel(
                 color: AppColors.mint,

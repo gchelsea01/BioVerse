@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/spacing.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
 import '../../models/gamification.dart';
@@ -127,7 +128,7 @@ class _SubmissionStatusScreenState extends State<SubmissionStatusScreen> {
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          padding: Insets.bottomBar,
           child: FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
         ),
       ),

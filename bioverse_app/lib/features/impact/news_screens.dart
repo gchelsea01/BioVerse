@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/spacing.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/async_view.dart';
 import '../../core/widgets/badges.dart';
@@ -67,7 +68,7 @@ class NewsListScreen extends StatelessWidget {
         builder: (context, page, reload) => RefreshIndicator(
           onRefresh: reload,
           child: ListView.separated(
-            padding: const EdgeInsets.all(16),
+            padding: Insets.page,
             itemCount: page.items.length,
             separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (_, i) => NewsTile(article: page.items[i]),
@@ -89,7 +90,7 @@ class NewsDetailScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Impact story')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: Insets.page,
         children: [
           NetImage(a.thumbnailUrl, height: 210, icon: a.ecosystem.icon),
           const SizedBox(height: 14),

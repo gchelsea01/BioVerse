@@ -32,8 +32,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   IconData _icon(String type) {
     if (type.contains('donation') || type.contains('payment')) return Icons.volunteer_activism_rounded;
     if (type.contains('mission')) return Icons.flag_rounded;
-    if (type.contains('milestone') || type.contains('coral') || type.contains('photo'))
+    if (type.contains('milestone') || type.contains('coral') || type.contains('photo')) {
       return Icons.photo_camera_rounded;
+    }
     if (type.contains('streak')) return Icons.local_fire_department_rounded;
     return Icons.notifications_rounded;
   }

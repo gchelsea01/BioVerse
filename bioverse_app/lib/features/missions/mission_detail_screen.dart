@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/spacing.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/net_image.dart';
 import '../../models/gamification.dart';
@@ -104,7 +105,7 @@ class _MissionDetailScreenState extends State<MissionDetailScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(m.title, overflow: TextOverflow.ellipsis)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: Insets.page,
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(16),
@@ -182,7 +183,7 @@ class _MissionDetailScreenState extends State<MissionDetailScreen> {
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          padding: Insets.bottomBar,
           child: m.completedToday
               ? const FilledButton(onPressed: null, child: Text('Done for today – come back tomorrow'))
               : _photo == null
