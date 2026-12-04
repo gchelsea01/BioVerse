@@ -20,27 +20,36 @@ class MissionsScreen extends StatelessWidget {
       body: AsyncView<Paged<EcoMission>>(
         load: () => context.read<Services>().game.missions(),
         isEmpty: (p) => p.items.isEmpty,
-        empty: const EmptyState(title: 'No missions right now', message: 'New missions are added every week.', icon: Icons.flag_outlined),
+        empty: const EmptyState(
+          title: 'No missions right now',
+          message: 'New missions are added every week.',
+          icon: Icons.flag_outlined,
+        ),
         builder: (context, page, reload) => RefreshIndicator(
           onRefresh: reload,
-          child: ListView(padding: const EdgeInsets.all(16), children: [
-            Panel(
-              color: AppColors.mint,
-              child: Row(children: [
-                const Icon(Icons.info_outline_rounded, color: AppColors.primary),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Do a real-world eco action, snap a photo as proof, and earn points plus XP for your pet. '
-                    'Photos are checked automatically.',
-                    style: t.bodySmall,
-                  ),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Panel(
+                color: AppColors.mint,
+                child: Row(
+                  children: [
+                    const Icon(Icons.info_outline_rounded, color: AppColors.primary),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Do a real-world eco action, snap a photo as proof, and earn points plus XP for your pet. '
+                        'Photos are checked automatically.',
+                        style: t.bodySmall,
+                      ),
+                    ),
+                  ],
                 ),
-              ]),
-            ),
-            const SizedBox(height: 12),
-            for (final m in page.items) ...[MissionTile(mission: m), const SizedBox(height: 8)],
-          ]),
+              ),
+              const SizedBox(height: 12),
+              for (final m in page.items) ...[MissionTile(mission: m), const SizedBox(height: 8)],
+            ],
+          ),
         ),
       ),
     );

@@ -27,8 +27,12 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
 
   void _continue() {
     final route = _mode == GiveMode.once
-        ? MaterialPageRoute(builder: (_) => CheckoutScreen(project: p, quantity: _qty))
-        : MaterialPageRoute(builder: (_) => SubscriptionSetupScreen(project: p, quantity: _qty));
+        ? MaterialPageRoute(
+            builder: (_) => CheckoutScreen(project: p, quantity: _qty),
+          )
+        : MaterialPageRoute(
+            builder: (_) => SubscriptionSetupScreen(project: p, quantity: _qty),
+          );
     Navigator.push(context, route);
   }
 
@@ -48,37 +52,65 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
           Text(p.title, style: t.headlineSmall),
           if (p.locationName != null) ...[
             const SizedBox(height: 4),
-            Row(children: [
-              const Icon(Icons.place_rounded, size: 18, color: AppColors.primary),
-              const SizedBox(width: 4),
-              Expanded(child: Text(p.locationName!, style: t.titleSmall?.copyWith(color: AppColors.primary))),
-            ]),
+            Row(
+              children: [
+                const Icon(Icons.place_rounded, size: 18, color: AppColors.primary),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(p.locationName!, style: t.titleSmall?.copyWith(color: AppColors.primary)),
+                ),
+              ],
+            ),
           ],
           const SizedBox(height: 8),
           Text(p.description, style: t.bodyMedium?.copyWith(height: 1.45)),
           const SizedBox(height: 16),
           Panel(
             color: AppColors.mint,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Donation progress', style: t.titleMedium),
-              const SizedBox(height: 10),
-              Progress(p.progress, color: p.ecosystem.color, height: 10),
-              const SizedBox(height: 12),
-              Row(children: [
-                Expanded(child: InfoTile(label: 'Funded', value: '${Fmt.number(p.fundedUnits)} / ${Fmt.number(p.targetUnits)}')),
-                const SizedBox(width: 8),
-                Expanded(child: InfoTile(label: 'Already planted', value: Fmt.number(p.plantedUnits))),
-              ]),
-              const SizedBox(height: 8),
-              InfoTile(icon: Icons.groups_rounded, label: 'Contributors', value: '${Fmt.number(p.contributors)} guardians'),
-            ]),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Donation progress', style: t.titleMedium),
+                const SizedBox(height: 10),
+                Progress(p.progress, color: p.ecosystem.color, height: 10),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: InfoTile(
+                        label: 'Funded',
+                        value: '${Fmt.number(p.fundedUnits)} / ${Fmt.number(p.targetUnits)}',
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: InfoTile(label: 'Already planted', value: Fmt.number(p.plantedUnits)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                InfoTile(
+                  icon: Icons.groups_rounded,
+                  label: 'Contributors',
+                  value: '${Fmt.number(p.contributors)} guardians',
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
-          InfoTile(icon: Icons.event_rounded, label: 'Donation period', value: '${Fmt.date(p.startDate)} – ${Fmt.date(p.endDate)}'),
+          InfoTile(
+            icon: Icons.event_rounded,
+            label: 'Donation period',
+            value: '${Fmt.date(p.startDate)} – ${Fmt.date(p.endDate)}',
+          ),
           const SizedBox(height: 8),
           InfoTile(icon: Icons.spa_rounded, label: 'Estimated planting date', value: Fmt.date(p.plantingDate)),
           const SizedBox(height: 8),
-          InfoTile(icon: p.ecosystem.icon, label: 'Species', value: p.speciesName.isEmpty ? p.ecosystem.label : p.speciesName),
+          InfoTile(
+            icon: p.ecosystem.icon,
+            label: 'Species',
+            value: p.speciesName.isEmpty ? p.ecosystem.label : p.speciesName,
+          ),
           const SizedBox(height: 8),
           InfoTile(icon: Icons.monitor_heart_rounded, label: 'Site health', value: Fmt.enumLabel(p.healthStatus)),
           if (p.latitude != null && p.longitude != null) ...[
@@ -103,7 +135,8 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
               selected: _mode == GiveMode.once,
               icon: Icons.favorite_rounded,
               title: 'One-time donation',
-              body: 'Pay once. Your ${p.ecosystem.unitName}s are planted and you get photo reports at month 1, 3 and 6.',
+              body:
+                  'Pay once. Your ${p.ecosystem.unitName}s are planted and you get photo reports at month 1, 3 and 6.',
               onTap: () => setState(() => _mode = GiveMode.once),
             ),
             const SizedBox(height: 8),
@@ -116,23 +149,40 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
             ),
             const SizedBox(height: 16),
             Panel(
-              child: Column(children: [
-                Row(children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Number of ${p.ecosystem.unitName}s', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                      Text('${Fmt.money(p.pricePerUnit, p.currency)} each', style: t.bodySmall?.copyWith(color: AppColors.textMuted)),
-                    ]),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Number of ${p.ecosystem.unitName}s',
+                              style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            Text(
+                              '${Fmt.money(p.pricePerUnit, p.currency)} each',
+                              style: t.bodySmall?.copyWith(color: AppColors.textMuted),
+                            ),
+                          ],
+                        ),
+                      ),
+                      _Stepper(
+                        value: _qty,
+                        max: p.remainingUnits == 0 ? 1 : p.remainingUnits.clamp(1, 100),
+                        onChanged: (v) => setState(() => _qty = v),
+                      ),
+                    ],
                   ),
-                  _Stepper(
-                    value: _qty,
-                    max: p.remainingUnits == 0 ? 1 : p.remainingUnits.clamp(1, 100),
-                    onChanged: (v) => setState(() => _qty = v),
+                  const Divider(height: 24),
+                  KeyValue(
+                    _mode == GiveMode.once ? 'Total' : 'Unit cost per month',
+                    Fmt.money(total, p.currency),
+                    bold: true,
                   ),
-                ]),
-                const Divider(height: 24),
-                KeyValue(_mode == GiveMode.once ? 'Total' : 'Unit cost per month', Fmt.money(total, p.currency), bold: true),
-              ]),
+                ],
+              ),
             ),
           ] else
             Panel(
@@ -161,7 +211,13 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
 }
 
 class _ModeOption extends StatelessWidget {
-  const _ModeOption({required this.selected, required this.icon, required this.title, required this.body, required this.onTap});
+  const _ModeOption({
+    required this.selected,
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.onTap,
+  });
   final bool selected;
   final IconData icon;
   final String title;
@@ -182,22 +238,32 @@ class _ModeOption extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                color: selected ? AppColors.primary : AppColors.textMuted),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Icon(icon, size: 18, color: AppColors.primary),
-                  const SizedBox(width: 6),
-                  Text(title, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                ]),
-                const SizedBox(height: 4),
-                Text(body, style: t.bodySmall?.copyWith(color: AppColors.textMuted, height: 1.4)),
-              ]),
-            ),
-          ]),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                color: selected ? AppColors.primary : AppColors.textMuted,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(icon, size: 18, color: AppColors.primary),
+                        const SizedBox(width: 6),
+                        Text(title, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(body, style: t.bodySmall?.copyWith(color: AppColors.textMuted, height: 1.4)),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -213,22 +279,25 @@ class _Stepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget btn(IconData icon, VoidCallback? onTap, String tip) => IconButton.filled(
-          tooltip: tip,
-          onPressed: onTap,
-          style: IconButton.styleFrom(
-            backgroundColor: AppColors.navy,
-            disabledBackgroundColor: AppColors.mintStrong,
-            foregroundColor: Colors.white,
-          ),
-          icon: Icon(icon),
-        );
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      btn(Icons.remove_rounded, value > 1 ? () => onChanged(value - 1) : null, 'Fewer'),
-      SizedBox(
-        width: 44,
-        child: Text('$value', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
+      tooltip: tip,
+      onPressed: onTap,
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.navy,
+        disabledBackgroundColor: AppColors.mintStrong,
+        foregroundColor: Colors.white,
       ),
-      btn(Icons.add_rounded, value < max ? () => onChanged(value + 1) : null, 'More'),
-    ]);
+      icon: Icon(icon),
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        btn(Icons.remove_rounded, value > 1 ? () => onChanged(value - 1) : null, 'Fewer'),
+        SizedBox(
+          width: 44,
+          child: Text('$value', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
+        ),
+        btn(Icons.add_rounded, value < max ? () => onChanged(value + 1) : null, 'More'),
+      ],
+    );
   }
 }

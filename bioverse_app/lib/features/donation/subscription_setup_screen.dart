@@ -35,11 +35,11 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
     setState(() => _loading = true);
     try {
       final sub = await context.read<Services>().donations.subscribe(
-            planId: planId,
-            projectId: widget.project.id,
-            quantity: widget.quantity,
-            method: _method,
-          );
+        planId: planId,
+        projectId: widget.project.id,
+        quantity: widget.quantity,
+        method: _method,
+      );
       if (!mounted) return;
       if (sub.authorizationUrl != null) {
         await launchUrl(Uri.parse(sub.authorizationUrl!), mode: LaunchMode.externalApplication);
@@ -87,18 +87,31 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
               ],
               const SizedBox(height: 12),
               Panel(
-                child: Column(children: [
-                  KeyValue('Project', widget.project.title),
-                  KeyValue('Units supported', '${widget.quantity} ${widget.project.ecosystem.unitName}${widget.quantity > 1 ? 's' : ''}'),
-                ]),
+                child: Column(
+                  children: [
+                    KeyValue('Project', widget.project.title),
+                    KeyValue(
+                      'Units supported',
+                      '${widget.quantity} ${widget.project.ecosystem.unitName}${widget.quantity > 1 ? 's' : ''}',
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 20),
               Text('Pay with', style: t.titleLarge),
               const SizedBox(height: 8),
               SegmentedButton<PayMethod>(
                 segments: const [
-                  ButtonSegment(value: PayMethod.ewallet, label: Text('E-Wallet'), icon: Icon(Icons.account_balance_wallet_rounded)),
-                  ButtonSegment(value: PayMethod.virtualAccount, label: Text('Bank'), icon: Icon(Icons.account_balance_rounded)),
+                  ButtonSegment(
+                    value: PayMethod.ewallet,
+                    label: Text('E-Wallet'),
+                    icon: Icon(Icons.account_balance_wallet_rounded),
+                  ),
+                  ButtonSegment(
+                    value: PayMethod.virtualAccount,
+                    label: Text('Bank'),
+                    icon: Icon(Icons.account_balance_rounded),
+                  ),
                 ],
                 selected: {_method},
                 onSelectionChanged: (s) => setState(() => _method = s.first),
@@ -115,7 +128,11 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: LoadingButton(label: 'Start monthly support', loading: _loading, onPressed: _planId == null ? null : _subscribe),
+          child: LoadingButton(
+            label: 'Start monthly support',
+            loading: _loading,
+            onPressed: _planId == null ? null : _subscribe,
+          ),
         ),
       ),
     );
@@ -129,32 +146,44 @@ class _HowItWorks extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     Widget step(int n, String title, String body) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            CircleAvatar(
-              radius: 13,
-              backgroundColor: AppColors.primary,
-              child: Text('$n', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: 13,
+            backgroundColor: AppColors.primary,
+            child: Text(
+              '$n',
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(title, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                 Text(body, style: t.bodySmall?.copyWith(color: AppColors.textMuted)),
-              ]),
+              ],
             ),
-          ]),
-        );
+          ),
+        ],
+      ),
+    );
     return Panel(
       color: AppColors.mint,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('How monthly support works', style: t.titleMedium),
-        const SizedBox(height: 6),
-        step(1, 'Pick a plan', 'Choose how often you are charged.'),
-        step(2, 'Approve once', 'Confirm the recurring payment in your e-wallet or bank.'),
-        step(3, 'We charge automatically', 'Each period funds care and monitoring for your units.'),
-        step(4, 'Stay in control', 'Pause, resume, or cancel anytime in Profile → Monthly support.'),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('How monthly support works', style: t.titleMedium),
+          const SizedBox(height: 6),
+          step(1, 'Pick a plan', 'Choose how often you are charged.'),
+          step(2, 'Approve once', 'Confirm the recurring payment in your e-wallet or bank.'),
+          step(3, 'We charge automatically', 'Each period funds care and monitoring for your units.'),
+          step(4, 'Stay in control', 'Pause, resume, or cancel anytime in Profile → Monthly support.'),
+        ],
+      ),
     );
   }
 }
@@ -181,27 +210,46 @@ class _PlanTile extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                color: selected ? AppColors.primary : AppColors.textMuted),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(plan.name, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                if (plan.benefits.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(plan.benefits.map(Fmt.enumLabel).join(' • '),
-                        style: t.bodySmall?.copyWith(color: AppColors.textMuted)),
-                  ),
-              ]),
-            ),
-            if (price != null)
-              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(Fmt.money(price.amount, price.currency), style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                Text('/ ${plan.interval.replaceAll('ly', '')}', style: t.bodySmall?.copyWith(color: AppColors.textMuted)),
-              ]),
-          ]),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                color: selected ? AppColors.primary : AppColors.textMuted,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(plan.name, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                    if (plan.benefits.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          plan.benefits.map(Fmt.enumLabel).join(' • '),
+                          style: t.bodySmall?.copyWith(color: AppColors.textMuted),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (price != null)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      Fmt.money(price.amount, price.currency),
+                      style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      '/ ${plan.interval.replaceAll('ly', '')}',
+                      style: t.bodySmall?.copyWith(color: AppColors.textMuted),
+                    ),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -218,49 +266,59 @@ class _SubscribedScreen extends StatelessWidget {
     final s = subscription;
     return Scaffold(
       body: SafeArea(
-        child: ListView(padding: const EdgeInsets.all(24), children: [
-          const SizedBox(height: 24),
-          const Center(
-            child: CircleAvatar(radius: 40, backgroundColor: AppColors.primary, child: Icon(Icons.autorenew_rounded, color: Colors.white, size: 44)),
-          ),
-          const SizedBox(height: 16),
-          Text('Monthly support created', textAlign: TextAlign.center, style: t.headlineSmall),
-          const SizedBox(height: 8),
-          Text(
-            s.status == 'active'
-                ? 'You are all set. Thank you for caring for nature every month.'
-                : 'Finish approving the recurring payment in the provider page. The status becomes Active once approved.',
-            textAlign: TextAlign.center,
-            style: t.bodyMedium?.copyWith(color: AppColors.textMuted),
-          ),
-          const SizedBox(height: 24),
-          Panel(
-            child: Column(children: [
-              KeyValue('Plan', s.planName),
-              KeyValue('Status', Fmt.enumLabel(s.status)),
-              KeyValue('Billing', Fmt.enumLabel(s.interval)),
-              KeyValue('Next charge', Fmt.date(s.nextBillingDate)),
-            ]),
-          ),
-          const SizedBox(height: 24),
-          if (s.authorizationUrl != null && s.status != 'active') ...[
-            OutlinedButton.icon(
-              onPressed: () => launchUrl(Uri.parse(s.authorizationUrl!), mode: LaunchMode.externalApplication),
-              icon: const Icon(Icons.open_in_new_rounded),
-              label: const Text('Open approval page again'),
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            const SizedBox(height: 24),
+            const Center(
+              child: CircleAvatar(
+                radius: 40,
+                backgroundColor: AppColors.primary,
+                child: Icon(Icons.autorenew_rounded, color: Colors.white, size: 44),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text('Monthly support created', textAlign: TextAlign.center, style: t.headlineSmall),
+            const SizedBox(height: 8),
+            Text(
+              s.status == 'active' ? 'You are all set. Thank you for caring for nature every month.' : 'Finish approving the recurring payment in the provider page. The status becomes Active once approved.',
+              textAlign: TextAlign.center,
+              style: t.bodyMedium?.copyWith(color: AppColors.textMuted),
+            ),
+            const SizedBox(height: 24),
+            Panel(
+              child: Column(
+                children: [
+                  KeyValue('Plan', s.planName),
+                  KeyValue('Status', Fmt.enumLabel(s.status)),
+                  KeyValue('Billing', Fmt.enumLabel(s.interval)),
+                  KeyValue('Next charge', Fmt.date(s.nextBillingDate)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            if (s.authorizationUrl != null && s.status != 'active') ...[
+              OutlinedButton.icon(
+                onPressed: () => launchUrl(Uri.parse(s.authorizationUrl!), mode: LaunchMode.externalApplication),
+                icon: const Icon(Icons.open_in_new_rounded),
+                label: const Text('Open approval page again'),
+              ),
+              const SizedBox(height: 8),
+            ],
+            FilledButton(
+              onPressed: () {
+                Navigator.of(context).popUntil((r) => r.isFirst);
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SubscriptionsScreen()));
+              },
+              child: const Text('Manage monthly support'),
             ),
             const SizedBox(height: 8),
+            TextButton(
+              onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
+              child: const Text('Back to home'),
+            ),
           ],
-          FilledButton(
-            onPressed: () {
-              Navigator.of(context).popUntil((r) => r.isFirst);
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SubscriptionsScreen()));
-            },
-            child: const Text('Manage monthly support'),
-          ),
-          const SizedBox(height: 8),
-          TextButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst), child: const Text('Back to home')),
-        ]),
+        ),
       ),
     );
   }

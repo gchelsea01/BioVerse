@@ -13,17 +13,19 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 10),
-      child: Row(children: [
-        Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
-        if (actionLabel != null)
-          TextButton(
-            onPressed: onAction,
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(actionLabel!),
-              const Icon(Icons.chevron_right_rounded, size: 20),
-            ]),
-          ),
-      ]),
+      child: Row(
+        children: [
+          Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
+          if (actionLabel != null)
+            TextButton(
+              onPressed: onAction,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [Text(actionLabel!), const Icon(Icons.chevron_right_rounded, size: 20)],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -61,7 +63,10 @@ class Panel extends StatelessWidget {
     return Card(
       color: color,
       clipBehavior: Clip.antiAlias,
-      child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(padding: padding, child: child),
+      ),
     );
   }
 }
@@ -83,16 +88,21 @@ class InfoTile extends StatelessWidget {
         border: Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Row(children: [
-        if (icon != null) ...[Icon(icon, color: AppColors.primary, size: 22), const SizedBox(width: 10)],
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: t.bodySmall?.copyWith(color: AppColors.textMuted)),
-            const SizedBox(height: 2),
-            Text(value, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-          ]),
-        ),
-      ]),
+      child: Row(
+        children: [
+          if (icon != null) ...[Icon(icon, color: AppColors.primary, size: 22), const SizedBox(width: 10)],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: t.bodySmall?.copyWith(color: AppColors.textMuted)),
+                const SizedBox(height: 2),
+                Text(value, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -109,22 +119,36 @@ class KeyValue extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(child: Text(label, style: t.bodyMedium?.copyWith(color: AppColors.textMuted))),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Text(value,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(label, style: t.bodyMedium?.copyWith(color: AppColors.textMuted)),
+          ),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              value,
               textAlign: TextAlign.right,
-              style: t.bodyMedium?.copyWith(fontWeight: bold ? FontWeight.w800 : FontWeight.w600)),
-        ),
-      ]),
+              style: t.bodyMedium?.copyWith(fontWeight: bold ? FontWeight.w800 : FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
 /// Primary button with a built-in loading state, so taps are never "lost".
 class LoadingButton extends StatelessWidget {
-  const LoadingButton({super.key, required this.label, required this.onPressed, this.loading = false, this.icon, this.muted = false});
+  const LoadingButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.loading = false,
+    this.icon,
+    this.muted = false,
+  });
   final String label;
   final VoidCallback? onPressed;
   final bool loading;
@@ -135,16 +159,16 @@ class LoadingButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final child = loading
         ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-        : Row(mainAxisSize: MainAxisSize.min, children: [
-            if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 8)],
-            Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
-          ]);
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 8)],
+              Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+            ],
+          );
     return FilledButton(
       style: muted
-          ? FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFDCE9E8),
-              foregroundColor: AppColors.textMuted,
-            )
+          ? FilledButton.styleFrom(backgroundColor: const Color(0xFFDCE9E8), foregroundColor: AppColors.textMuted)
           : null,
       onPressed: loading ? null : onPressed,
       child: child,
@@ -155,10 +179,7 @@ class LoadingButton extends StatelessWidget {
 void showError(BuildContext context, Object error) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Text(ApiException.from(error).message),
-      backgroundColor: AppColors.danger,
-    ));
+    ..showSnackBar(SnackBar(content: Text(ApiException.from(error).message), backgroundColor: AppColors.danger));
 }
 
 void showMessage(BuildContext context, String message) {

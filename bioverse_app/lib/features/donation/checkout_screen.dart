@@ -45,14 +45,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     setState(() => _loading = true);
     try {
       final donation = await context.read<Services>().donations.checkout(
-            project: p,
-            quantity: widget.quantity,
-            method: _method,
-            bankCode: _bank,
-            nickname: _nickname.text,
-            petId: session.pet?.id,
-            anonymous: _anonymous,
-          );
+        project: p,
+        quantity: widget.quantity,
+        method: _method,
+        bankCode: _bank,
+        nickname: _nickname.text,
+        petId: session.pet?.id,
+        anonymous: _anonymous,
+      );
       if (!mounted) return;
       final next = donation.isPaid
           ? PaymentSuccessScreen(donation: donation, project: p, quantity: widget.quantity)
@@ -79,25 +79,36 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
           Panel(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                NetImage(p.imageUrl, height: 64, width: 64, icon: p.ecosystem.icon),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    EcosystemTag(p.ecosystem),
-                    const SizedBox(height: 4),
-                    Text(p.title, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                  ]),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    NetImage(p.imageUrl, height: 64, width: 64, icon: p.ecosystem.icon),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          EcosystemTag(p.ecosystem),
+                          const SizedBox(height: 4),
+                          Text(p.title, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ]),
-              const Divider(height: 24),
-              KeyValue('Species', p.speciesName.isEmpty ? p.ecosystem.label : p.speciesName),
-              KeyValue('Quantity', '${widget.quantity} ${p.ecosystem.unitName}${widget.quantity > 1 ? 's' : ''}'),
-              const KeyValue('Donation type', 'One-time'),
-              KeyValue('Total', _method == PayMethod.points ? '${Fmt.number(_pointsNeeded)} points' : Fmt.money(total, p.currency),
-                  bold: true),
-            ]),
+                const Divider(height: 24),
+                KeyValue('Species', p.speciesName.isEmpty ? p.ecosystem.label : p.speciesName),
+                KeyValue('Quantity', '${widget.quantity} ${p.ecosystem.unitName}${widget.quantity > 1 ? 's' : ''}'),
+                const KeyValue('Donation type', 'One-time'),
+                KeyValue(
+                  'Total',
+                  _method == PayMethod.points ? '${Fmt.number(_pointsNeeded)} points' : Fmt.money(total, p.currency),
+                  bold: true,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 20),
           Text('Payment method', style: t.titleLarge),
@@ -119,15 +130,22 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           if (_method == PayMethod.virtualAccount)
             Padding(
               padding: const EdgeInsets.only(left: 8, bottom: 8),
-              child: Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final b in _banks)
-                  ChoiceChip(
-                    label: Text(b),
-                    selected: _bank == b,
-                    onSelected: (_) => setState(() => _bank = b),
-                    labelStyle: TextStyle(color: _bank == b ? Colors.white : AppColors.navy, fontWeight: FontWeight.w700),
-                  ),
-              ]),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final b in _banks)
+                    ChoiceChip(
+                      label: Text(b),
+                      selected: _bank == b,
+                      onSelected: (_) => setState(() => _bank = b),
+                      labelStyle: TextStyle(
+                        color: _bank == b ? Colors.white : AppColors.navy,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                ],
+              ),
             ),
           _MethodTile(
             method: PayMethod.ewallet,
@@ -149,20 +167,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           if (_method == PayMethod.points)
             Panel(
               color: AppColors.coinBg,
-              child: Column(children: [
-                KeyValue('Available points', Fmt.number(points)),
-                KeyValue('Points required', Fmt.number(_pointsNeeded)),
-                KeyValue('Remaining after donation', Fmt.number(points - _pointsNeeded), bold: true),
-              ]),
+              child: Column(
+                children: [
+                  KeyValue('Available points', Fmt.number(points)),
+                  KeyValue('Points required', Fmt.number(_pointsNeeded)),
+                  KeyValue('Remaining after donation', Fmt.number(points - _pointsNeeded), bold: true),
+                ],
+              ),
             ),
           const SizedBox(height: 16),
           if (p.ecosystem == Ecosystem.coral)
             TextField(
               controller: _nickname,
-              decoration: const InputDecoration(
-                labelText: 'Name your coral (optional)',
-                hintText: 'e.g. Bubbles',
-              ),
+              decoration: const InputDecoration(labelText: 'Name your coral (optional)', hintText: 'e.g. Bubbles'),
             ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,

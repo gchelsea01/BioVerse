@@ -50,14 +50,12 @@ class DonationService {
   Future<Donation> detail(String id) async => Donation.fromJson(await _api.get<Json>('/app/donations/$id'));
 
   Future<Paged<Donation>> history({String? status, String? type, String? cursor}) async => Paged.from(
-        await _api.get('/app/donations/history', query: {
-          'payment_status': status,
-          'donation_type': type,
-          'cursor': cursor,
-          'limit': 30,
-        }),
-        Donation.fromJson,
-      );
+    await _api.get(
+      '/app/donations/history',
+      query: {'payment_status': status, 'donation_type': type, 'cursor': cursor, 'limit': 30},
+    ),
+    Donation.fromJson,
+  );
 
   Future<List<SubscriptionPlan>> plans() async =>
       list(await _api.get('/app/catalog/plans', auth: false), SubscriptionPlan.fromJson);

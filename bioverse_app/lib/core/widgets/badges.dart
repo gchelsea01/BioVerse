@@ -6,7 +6,15 @@ import '../utils/format.dart';
 
 /// Small pill with icon + value, e.g. points or streak in the app bar.
 class StatPill extends StatelessWidget {
-  const StatPill({super.key, required this.icon, required this.value, required this.color, required this.bg, this.onTap, this.tooltip});
+  const StatPill({
+    super.key,
+    required this.icon,
+    required this.value,
+    required this.color,
+    required this.bg,
+    this.onTap,
+    this.tooltip,
+  });
 
   final IconData icon;
   final String value;
@@ -25,11 +33,17 @@ class StatPill extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 18, color: color),
-            const SizedBox(width: 4),
-            Text(value, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.text)),
-          ]),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 18, color: color),
+              const SizedBox(width: 4),
+              Text(
+                value,
+                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.text),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -44,13 +58,13 @@ class PointsPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StatPill(
-        icon: Icons.toll_rounded,
-        value: Fmt.compact(points),
-        color: AppColors.coin,
-        bg: AppColors.coinBg,
-        onTap: onTap,
-        tooltip: 'BioVerse Points',
-      );
+    icon: Icons.toll_rounded,
+    value: Fmt.compact(points),
+    color: AppColors.coin,
+    bg: AppColors.coinBg,
+    onTap: onTap,
+    tooltip: 'BioVerse Points',
+  );
 }
 
 class StreakPill extends StatelessWidget {
@@ -60,13 +74,13 @@ class StreakPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StatPill(
-        icon: Icons.local_fire_department_rounded,
-        value: '$days',
-        color: AppColors.streak,
-        bg: AppColors.streakBg,
-        onTap: onTap,
-        tooltip: 'Daily streak',
-      );
+    icon: Icons.local_fire_department_rounded,
+    value: '$days',
+    color: AppColors.streak,
+    bg: AppColors.streakBg,
+    onTap: onTap,
+    tooltip: 'Daily streak',
+  );
 }
 
 enum Tone { success, warning, danger, neutral, info }
@@ -80,12 +94,25 @@ class StatusChip extends StatelessWidget {
   factory StatusChip.forStatus(String status) {
     final tone = switch (status) {
       'paid' || 'active' || 'open_for_donation' || 'verified' || 'healthy' || 'planted' || 'completed' => Tone.success,
-      'pending' || 'processing' || 'pending_activation' || 'paused' || 'needs_review' || 'stressed' || 'recovering' ||
-      'planting' || 'monitoring' || 'pending_planting' =>
-        Tone.warning,
-      'failed' || 'expired' || 'cancelled' || 'rejected' || 'bleaching' || 'diseased' || 'critical' || 'dead' ||
-      'deceased' =>
-        Tone.danger,
+      'pending' ||
+      'processing' ||
+      'pending_activation' ||
+      'paused' ||
+      'needs_review' ||
+      'stressed' ||
+      'recovering' ||
+      'planting' ||
+      'monitoring' ||
+      'pending_planting' => Tone.warning,
+      'failed' ||
+      'expired' ||
+      'cancelled' ||
+      'rejected' ||
+      'bleaching' ||
+      'diseased' ||
+      'critical' ||
+      'dead' ||
+      'deceased' => Tone.danger,
       'fully_funded' => Tone.info,
       _ => Tone.neutral,
     };
@@ -105,23 +132,26 @@ class StatusChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
-      child: Text(label, style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: 12)),
+      child: Text(
+        label,
+        style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: 12),
+      ),
     );
   }
 }
 
 extension EcosystemStyle on Ecosystem {
   Color get color => switch (this) {
-        Ecosystem.coral => AppColors.coral,
-        Ecosystem.mangrove => AppColors.mangrove,
-        Ecosystem.tree => AppColors.tree,
-      };
+    Ecosystem.coral => AppColors.coral,
+    Ecosystem.mangrove => AppColors.mangrove,
+    Ecosystem.tree => AppColors.tree,
+  };
 
   IconData get icon => switch (this) {
-        Ecosystem.coral => Icons.water_rounded,
-        Ecosystem.mangrove => Icons.waves_rounded,
-        Ecosystem.tree => Icons.park_rounded,
-      };
+    Ecosystem.coral => Icons.water_rounded,
+    Ecosystem.mangrove => Icons.waves_rounded,
+    Ecosystem.tree => Icons.park_rounded,
+  };
 }
 
 class EcosystemTag extends StatelessWidget {
@@ -142,12 +172,17 @@ class EcosystemTag extends StatelessWidget {
         color: onImage ? Colors.white : ecosystem.color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(ecosystem.icon, size: 14, color: ecosystem.color),
-        const SizedBox(width: 4),
-        Text((label ?? ecosystem.label).toUpperCase(),
-            style: TextStyle(color: ecosystem.color, fontWeight: FontWeight.w800, fontSize: 11, letterSpacing: 0.5)),
-      ]),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(ecosystem.icon, size: 14, color: ecosystem.color),
+          const SizedBox(width: 4),
+          Text(
+            (label ?? ecosystem.label).toUpperCase(),
+            style: TextStyle(color: ecosystem.color, fontWeight: FontWeight.w800, fontSize: 11, letterSpacing: 0.5),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -69,50 +69,62 @@ class _SubmissionStatusScreenState extends State<SubmissionStatusScreen> {
     final t = Theme.of(context).textTheme;
     final (icon, color, title, body) = switch (_s.status) {
       'verified' => (
-          Icons.verified_rounded,
-          AppColors.success,
-          'Mission complete!',
-          'Your proof was verified. Points and XP have been added.',
-        ),
+        Icons.verified_rounded,
+        AppColors.success,
+        'Mission complete!',
+        'Your proof was verified. Points and XP have been added.',
+      ),
       'rejected' => (
-          Icons.cancel_rounded,
-          AppColors.danger,
-          'Proof not accepted',
-          'We could not verify this photo. Make sure the item is clearly visible and try again.',
-        ),
+        Icons.cancel_rounded,
+        AppColors.danger,
+        'Proof not accepted',
+        'We could not verify this photo. Make sure the item is clearly visible and try again.',
+      ),
       'needs_review' => (
-          Icons.manage_search_rounded,
-          AppColors.warning,
-          'Under manual review',
-          'Our team will check your photo shortly. You will get a notification.',
-        ),
+        Icons.manage_search_rounded,
+        AppColors.warning,
+        'Under manual review',
+        'Our team will check your photo shortly. You will get a notification.',
+      ),
       _ => (
-          Icons.hourglass_top_rounded,
-          AppColors.primary,
-          'Checking your photo…',
-          'This usually takes under a minute. You can leave this screen; we will notify you.',
-        ),
+        Icons.hourglass_top_rounded,
+        AppColors.primary,
+        'Checking your photo…',
+        'This usually takes under a minute. You can leave this screen; we will notify you.',
+      ),
     };
     return Scaffold(
       appBar: AppBar(title: Text(widget.mission.title)),
-      body: ListView(padding: const EdgeInsets.all(24), children: [
-        const SizedBox(height: 24),
-        Center(child: Icon(icon, size: 88, color: color)),
-        if (!_s.isFinal) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator()),
-        const SizedBox(height: 16),
-        Text(title, textAlign: TextAlign.center, style: t.headlineSmall),
-        const SizedBox(height: 8),
-        Text(body, textAlign: TextAlign.center, style: t.bodyMedium?.copyWith(color: AppColors.textMuted)),
-        const SizedBox(height: 24),
-        Panel(
-          child: Column(children: [
-            KeyValue('Status', Fmt.enumLabel(_s.status)),
-            KeyValue('Submitted', Fmt.dateTime(_s.createdAt)),
-            KeyValue('Points', _s.awardedPoints != null ? '+${_s.awardedPoints}' : '+${widget.mission.points} (pending)'),
-            KeyValue('Pet XP', _s.awardedXp != null ? '+${_s.awardedXp}' : '+${widget.mission.xp} (pending)'),
-          ]),
-        ),
-      ]),
+      body: ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          const SizedBox(height: 24),
+          Center(child: Icon(icon, size: 88, color: color)),
+          if (!_s.isFinal) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator()),
+          const SizedBox(height: 16),
+          Text(title, textAlign: TextAlign.center, style: t.headlineSmall),
+          const SizedBox(height: 8),
+          Text(
+            body,
+            textAlign: TextAlign.center,
+            style: t.bodyMedium?.copyWith(color: AppColors.textMuted),
+          ),
+          const SizedBox(height: 24),
+          Panel(
+            child: Column(
+              children: [
+                KeyValue('Status', Fmt.enumLabel(_s.status)),
+                KeyValue('Submitted', Fmt.dateTime(_s.createdAt)),
+                KeyValue(
+                  'Points',
+                  _s.awardedPoints != null ? '+${_s.awardedPoints}' : '+${widget.mission.points} (pending)',
+                ),
+                KeyValue('Pet XP', _s.awardedXp != null ? '+${_s.awardedXp}' : '+${widget.mission.xp} (pending)'),
+              ],
+            ),
+          ),
+        ],
+      ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),

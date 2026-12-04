@@ -63,7 +63,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
           ..refreshPet();
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => PaymentSuccessScreen(donation: d, project: widget.project, quantity: widget.quantity)),
+          MaterialPageRoute(
+            builder: (_) => PaymentSuccessScreen(donation: d, project: widget.project, quantity: widget.quantity),
+          ),
         );
       } else if (!d.isPending) {
         _poll?.cancel();
@@ -94,8 +96,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
     final t = Theme.of(context).textTheme;
     final d = _donation;
     final pay = d.payment;
-    final amount = Fmt.money(d.settlementAmount > 0 ? d.settlementAmount : d.netAmount,
-        d.settlementAmount > 0 ? d.settlementCurrency : d.currency);
+    final amount = Fmt.money(
+      d.settlementAmount > 0 ? d.settlementAmount : d.netAmount,
+      d.settlementAmount > 0 ? d.settlementCurrency : d.currency,
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Complete payment')),
@@ -104,24 +108,34 @@ class _PaymentScreenState extends State<PaymentScreen> {
         children: [
           Panel(
             color: AppColors.mint,
-            child: Column(children: [
-              Text('Amount to pay', style: t.bodyMedium?.copyWith(color: AppColors.textMuted)),
-              const SizedBox(height: 4),
-              Text(amount, style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.navy)),
-              if (d.settlementCurrency != d.currency)
-                Text('${Fmt.money(d.netAmount, d.currency)} converted to ${d.settlementCurrency}',
-                    style: t.bodySmall?.copyWith(color: AppColors.textMuted)),
-              const SizedBox(height: 10),
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                StatusChip.forStatus(d.status),
-                if (d.isPending && d.expiredAt != null) ...[
-                  const SizedBox(width: 8),
-                  const Icon(Icons.timer_outlined, size: 16, color: AppColors.textMuted),
-                  const SizedBox(width: 4),
-                  Text('Pay within ${_countdown()}', style: t.labelMedium),
-                ],
-              ]),
-            ]),
+            child: Column(
+              children: [
+                Text('Amount to pay', style: t.bodyMedium?.copyWith(color: AppColors.textMuted)),
+                const SizedBox(height: 4),
+                Text(
+                  amount,
+                  style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.navy),
+                ),
+                if (d.settlementCurrency != d.currency)
+                  Text(
+                    '${Fmt.money(d.netAmount, d.currency)} converted to ${d.settlementCurrency}',
+                    style: t.bodySmall?.copyWith(color: AppColors.textMuted),
+                  ),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    StatusChip.forStatus(d.status),
+                    if (d.isPending && d.expiredAt != null) ...[
+                      const SizedBox(width: 8),
+                      const Icon(Icons.timer_outlined, size: 16, color: AppColors.textMuted),
+                      const SizedBox(width: 4),
+                      Text('Pay within ${_countdown()}', style: t.labelMedium),
+                    ],
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           if (pay?.qrString != null) ...[
@@ -137,38 +151,52 @@ class _PaymentScreenState extends State<PaymentScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            const _Steps(steps: [
-              'Open your mobile banking or e-wallet app.',
-              'Choose "Scan QR" / QRIS.',
-              'Scan the code above and check the amount.',
-              'Confirm the payment. This page updates automatically.',
-            ]),
+            const _Steps(
+              steps: [
+                'Open your mobile banking or e-wallet app.',
+                'Choose "Scan QR" / QRIS.',
+                'Scan the code above and check the amount.',
+                'Confirm the payment. This page updates automatically.',
+              ],
+            ),
           ],
           if (pay?.vaNumber != null) ...[
             Panel(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${pay!.bankCode ?? 'Bank'} Virtual Account', style: t.labelLarge?.copyWith(color: AppColors.textMuted)),
-                const SizedBox(height: 6),
-                Row(children: [
-                  Expanded(child: SelectableText(pay.vaNumber!, style: t.headlineSmall?.copyWith(letterSpacing: 1.5))),
-                  IconButton.filledTonal(
-                    tooltip: 'Copy number',
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(text: pay.vaNumber!));
-                      showMessage(context, 'Virtual account number copied');
-                    },
-                    icon: const Icon(Icons.copy_rounded),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${pay!.bankCode ?? 'Bank'} Virtual Account',
+                    style: t.labelLarge?.copyWith(color: AppColors.textMuted),
                   ),
-                ]),
-              ]),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SelectableText(pay.vaNumber!, style: t.headlineSmall?.copyWith(letterSpacing: 1.5)),
+                      ),
+                      IconButton.filledTonal(
+                        tooltip: 'Copy number',
+                        onPressed: () {
+                          Clipboard.setData(ClipboardData(text: pay.vaNumber!));
+                          showMessage(context, 'Virtual account number copied');
+                        },
+                        icon: const Icon(Icons.copy_rounded),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
-            _Steps(steps: [
-              'Open ${pay.bankCode ?? 'your bank'} mobile banking or ATM.',
-              'Choose Transfer → Virtual Account.',
-              'Enter the number above and confirm the amount.',
-              'This page updates automatically after payment.',
-            ]),
+            _Steps(
+              steps: [
+                'Open ${pay.bankCode ?? 'your bank'} mobile banking or ATM.',
+                'Choose Transfer → Virtual Account.',
+                'Enter the number above and confirm the amount.',
+                'This page updates automatically after payment.',
+              ],
+            ),
           ],
           if (pay?.paymentUrl != null) ...[
             const SizedBox(height: 12),
@@ -179,7 +207,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
             ),
           ],
           if (pay == null || (pay.qrString == null && pay.vaNumber == null && pay.paymentUrl == null))
-            const Panel(child: Text('Payment instructions are being prepared. Tap "Check payment status" in a moment.')),
+            const Panel(
+              child: Text('Payment instructions are being prepared. Tap "Check payment status" in a moment.'),
+            ),
           if (!d.isPending && !d.isPaid) ...[
             const SizedBox(height: 16),
             Panel(
@@ -212,18 +242,24 @@ class _Steps extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Panel(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('How to pay', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
-        for (var i = 0; i < steps.length; i++)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${i + 1}. ', style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
-              Expanded(child: Text(steps[i], style: t.bodyMedium)),
-            ]),
-          ),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('How to pay', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          for (var i = 0; i < steps.length; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${i + 1}. ', style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  Expanded(child: Text(steps[i], style: t.bodyMedium)),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

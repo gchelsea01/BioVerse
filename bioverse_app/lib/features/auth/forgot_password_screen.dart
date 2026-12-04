@@ -63,33 +63,36 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         padding: const EdgeInsets.all(24),
         child: Form(
           key: _form,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(
-              _sent
-                  ? 'Check your inbox for the reset code, then choose a new password.'
-                  : 'Enter your account email. We will send you a code to reset your password.',
-              style: t.bodyLarge?.copyWith(color: AppColors.textMuted),
-            ),
-            const SizedBox(height: 24),
-            LabeledField(
-              label: 'Email address',
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-              validator: Validators.email,
-            ),
-            if (_sent) ...[
-              LabeledField(
-                label: 'Reset code',
-                controller: _token,
-                validator: (v) => Validators.required(v, 'Code'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                _sent
+                    ? 'Check your inbox for the reset code, then choose a new password.'
+                    : 'Enter your account email. We will send you a code to reset your password.',
+                style: t.bodyLarge?.copyWith(color: AppColors.textMuted),
               ),
-              PasswordField(label: 'New password', controller: _password, isNew: true, onSubmitted: (_) => _submit()),
+              const SizedBox(height: 24),
+              LabeledField(
+                label: 'Email address',
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                validator: Validators.email,
+              ),
+              if (_sent) ...[
+                LabeledField(label: 'Reset code', controller: _token, validator: (v) => Validators.required(v, 'Code')),
+                PasswordField(label: 'New password', controller: _password, isNew: true, onSubmitted: (_) => _submit()),
+              ],
+              const SizedBox(height: 8),
+              LoadingButton(
+                label: _sent ? 'Save new password' : 'Send reset code',
+                loading: _loading,
+                onPressed: _submit,
+              ),
+              if (_sent)
+                TextButton(onPressed: () => setState(() => _sent = false), child: const Text('Use a different email')),
             ],
-            const SizedBox(height: 8),
-            LoadingButton(label: _sent ? 'Save new password' : 'Send reset code', loading: _loading, onPressed: _submit),
-            if (_sent)
-              TextButton(onPressed: () => setState(() => _sent = false), child: const Text('Use a different email')),
-          ]),
+          ),
         ),
       ),
     );

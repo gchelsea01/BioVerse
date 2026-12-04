@@ -58,26 +58,36 @@ class LabeledField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
-        TextFormField(
-          controller: controller,
-          validator: validator,
-          keyboardType: keyboardType,
-          obscureText: obscure,
-          textInputAction: textInputAction,
-          autofillHints: autofillHints,
-          onFieldSubmitted: onSubmitted,
-          decoration: InputDecoration(hintText: hint, suffixIcon: suffix),
-        ),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          TextFormField(
+            controller: controller,
+            validator: validator,
+            keyboardType: keyboardType,
+            obscureText: obscure,
+            textInputAction: textInputAction,
+            autofillHints: autofillHints,
+            onFieldSubmitted: onSubmitted,
+            decoration: InputDecoration(hintText: hint, suffixIcon: suffix),
+          ),
+        ],
+      ),
     );
   }
 }
 
 class PasswordField extends StatefulWidget {
-  const PasswordField({super.key, required this.label, required this.controller, this.validator, this.onSubmitted, this.isNew = false});
+  const PasswordField({
+    super.key,
+    required this.label,
+    required this.controller,
+    this.validator,
+    this.onSubmitted,
+    this.isNew = false,
+  });
   final String label;
   final TextEditingController controller;
   final String? Function(String?)? validator;
@@ -121,70 +131,77 @@ class AuthHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        const BrandMark(size: 26),
-        const Spacer(),
-        Text(appTagline, style: t.labelMedium?.copyWith(color: AppColors.textMuted)),
-      ]),
-      const SizedBox(height: 24),
-      Row(children: [
-        SizedBox(
-          width: 106,
-          height: 106,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Transform.rotate(
-                angle: -0.14,
-                child: Container(
-                  width: 98,
-                  height: 98,
-                  decoration: BoxDecoration(
-                    color: AppColors.mint,
-                    borderRadius: BorderRadius.circular(36),
-                  ),
-                ),
-              ),
-              Positioned(
-                right: 2,
-                top: 2,
-                child: Container(
-                  width: 18,
-                  height: 18,
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryLight.withValues(alpha: 0.55),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 0,
-                top: 28,
-                child: Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: AppColors.accent.withValues(alpha: 0.35),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-              const Center(child: PetArt(species: 'coral', size: 92)),
-            ],
-          ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const BrandMark(size: 26),
+            const Spacer(),
+            Text(appTagline, style: t.labelMedium?.copyWith(color: AppColors.textMuted)),
+          ],
         ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: t.headlineSmall),
-            const SizedBox(height: 6),
-            Text(subtitle, style: t.bodyMedium?.copyWith(color: AppColors.textMuted)),
-          ]),
+        const SizedBox(height: 24),
+        Row(
+          children: [
+            SizedBox(
+              width: 106,
+              height: 106,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Transform.rotate(
+                    angle: -0.14,
+                    child: Container(
+                      width: 98,
+                      height: 98,
+                      decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(36)),
+                    ),
+                  ),
+                  Positioned(
+                    right: 2,
+                    top: 2,
+                    child: Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryLight.withValues(alpha: 0.55),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    top: 28,
+                    child: Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: AppColors.accent.withValues(alpha: 0.35),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                  const Center(child: PetArt(species: 'coral', size: 92)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: t.headlineSmall),
+                  const SizedBox(height: 6),
+                  Text(subtitle, style: t.bodyMedium?.copyWith(color: AppColors.textMuted)),
+                ],
+              ),
+            ),
+          ],
         ),
-      ]),
-      const SizedBox(height: 28),
-    ]);
+        const SizedBox(height: 28),
+      ],
+    );
   }
 }
 
@@ -239,10 +256,7 @@ class _GoogleAuthSectionState extends State<GoogleAuthSection> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, tokenController.text.trim()),
-            child: const Text('Verify'),
-          ),
+          FilledButton(onPressed: () => Navigator.pop(ctx, tokenController.text.trim()), child: const Text('Verify')),
         ],
       ),
     );
@@ -266,14 +280,16 @@ class _GoogleAuthSectionState extends State<GoogleAuthSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 14),
-        Row(children: [
-          const Expanded(child: Divider(color: AppColors.border)),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text('or', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.textMuted)),
-          ),
-          const Expanded(child: Divider(color: AppColors.border)),
-        ]),
+        Row(
+          children: [
+            const Expanded(child: Divider(color: AppColors.border)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text('or', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.textMuted)),
+            ),
+            const Expanded(child: Divider(color: AppColors.border)),
+          ],
+        ),
         const SizedBox(height: 14),
         OutlinedButton.icon(
           onPressed: _loading ? null : _onPressed,

@@ -79,35 +79,46 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
             itemBuilder: (_, i) {
               final s = subs[i];
               return Panel(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Expanded(child: Text(s.planName, style: t.titleMedium)),
-                    StatusChip.forStatus(s.status),
-                  ]),
-                  const SizedBox(height: 8),
-                  KeyValue('Billing', Fmt.enumLabel(s.interval)),
-                  KeyValue('Next charge', s.status == 'active' ? Fmt.date(s.nextBillingDate) : '-'),
-                  KeyValue('Started', Fmt.date(s.createdAt)),
-                  const SizedBox(height: 8),
-                  if (s.status == 'active' || s.status == 'paused' || s.status == 'pending_activation')
-                    Row(children: [
-                      if (s.status == 'active')
-                        Expanded(child: OutlinedButton(onPressed: () => _act(s, 'pause'), child: const Text('Pause'))),
-                      if (s.status == 'paused')
-                        Expanded(child: FilledButton(onPressed: () => _act(s, 'resume'), child: const Text('Resume'))),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.danger,
-                            side: const BorderSide(color: AppColors.danger, width: 1.5),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: Text(s.planName, style: t.titleMedium)),
+                        StatusChip.forStatus(s.status),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    KeyValue('Billing', Fmt.enumLabel(s.interval)),
+                    KeyValue('Next charge', s.status == 'active' ? Fmt.date(s.nextBillingDate) : '-'),
+                    KeyValue('Started', Fmt.date(s.createdAt)),
+                    const SizedBox(height: 8),
+                    if (s.status == 'active' || s.status == 'paused' || s.status == 'pending_activation')
+                      Row(
+                        children: [
+                          if (s.status == 'active')
+                            Expanded(
+                              child: OutlinedButton(onPressed: () => _act(s, 'pause'), child: const Text('Pause')),
+                            ),
+                          if (s.status == 'paused')
+                            Expanded(
+                              child: FilledButton(onPressed: () => _act(s, 'resume'), child: const Text('Resume')),
+                            ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.danger,
+                                side: const BorderSide(color: AppColors.danger, width: 1.5),
+                              ),
+                              onPressed: () => _act(s, 'cancel'),
+                              child: const Text('Cancel'),
+                            ),
                           ),
-                          onPressed: () => _act(s, 'cancel'),
-                          child: const Text('Cancel'),
-                        ),
+                        ],
                       ),
-                    ]),
-                ]),
+                  ],
+                ),
               );
             },
           ),

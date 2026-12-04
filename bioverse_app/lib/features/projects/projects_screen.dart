@@ -35,8 +35,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 12)),
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DonationHistoryScreen())),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 40),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+              onPressed: () =>
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const DonationHistoryScreen())),
               icon: const Icon(Icons.receipt_long_rounded, size: 18),
               label: const Text('My donations'),
             ),
@@ -59,7 +63,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
               children: [
-                if (ranking.isNotEmpty) ...[_TopSupporters(ranking: ranking.take(3).toList()), const SizedBox(height: 16)],
+                if (ranking.isNotEmpty) ...[
+                  _TopSupporters(ranking: ranking.take(3).toList()),
+                  const SizedBox(height: 16),
+                ],
                 _EcosystemFilter(value: _filter, onChanged: (v) => setState(() => _filter = v)),
                 const SizedBox(height: 12),
                 if (page.items.isEmpty)
@@ -88,10 +95,12 @@ class _EcosystemFilter extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: Row(children: [
-        _chip(context, null, 'All', Icons.public_rounded),
-        for (final e in Ecosystem.values) _chip(context, e, e.label, e.icon),
-      ]),
+      child: Row(
+        children: [
+          _chip(context, null, 'All', Icons.public_rounded),
+          for (final e in Ecosystem.values) _chip(context, e, e.label, e.icon),
+        ],
+      ),
     );
   }
 
@@ -119,29 +128,44 @@ class _TopSupporters extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     return Panel(
       color: AppColors.mint,
-      child: Column(children: [
-        Row(children: [
-          const Icon(Icons.emoji_events_rounded, color: AppColors.coin),
-          const SizedBox(width: 8),
-          Expanded(child: Text('Top supporters', style: t.titleMedium)),
-          TextButton(
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LeaderboardScreen())),
-            child: const Text('See all'),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.emoji_events_rounded, color: AppColors.coin),
+              const SizedBox(width: 8),
+              Expanded(child: Text('Top supporters', style: t.titleMedium)),
+              TextButton(
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LeaderboardScreen())),
+                child: const Text('See all'),
+              ),
+            ],
           ),
-        ]),
-        for (final r in ranking)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(children: [
-              SizedBox(width: 24, child: Text('${r.rank}', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800))),
-              const CircleAvatar(radius: 14, backgroundColor: Colors.white, child: Icon(Icons.person_rounded, size: 18)),
-              const SizedBox(width: 10),
-              Expanded(child: Text(r.name, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
-              Text(Fmt.money(r.totalUsd, 'USD'), style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
-            ]),
-          ),
-        if (ranking.isEmpty) const StatusChip('No supporters yet'),
-      ]),
+          for (final r in ranking)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 24,
+                    child: Text('${r.rank}', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                  ),
+                  const CircleAvatar(
+                    radius: 14,
+                    backgroundColor: Colors.white,
+                    child: Icon(Icons.person_rounded, size: 18),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(r.name, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                  ),
+                  Text(Fmt.money(r.totalUsd, 'USD'), style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+                ],
+              ),
+            ),
+          if (ranking.isEmpty) const StatusChip('No supporters yet'),
+        ],
+      ),
     );
   }
 }

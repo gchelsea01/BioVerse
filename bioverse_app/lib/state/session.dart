@@ -65,7 +65,12 @@ class Session extends ChangeNotifier {
     await _signedIn(result.user);
   }
 
-  Future<void> register({required String fullName, required String email, required String password, String? referral}) async {
+  Future<void> register({
+    required String fullName,
+    required String email,
+    required String password,
+    String? referral,
+  }) async {
     final result = await services.auth.register(
       fullName: fullName,
       email: email,

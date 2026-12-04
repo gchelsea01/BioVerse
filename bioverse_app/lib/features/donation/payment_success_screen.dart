@@ -43,26 +43,32 @@ class PaymentSuccessScreen extends StatelessWidget {
                 p == null
                     ? 'Your donation is confirmed.'
                     : 'Your ${quantity > 1 ? '$quantity ${p.ecosystem.unitName}s' : p.ecosystem.unitName} will be planted. '
-                        "We'll send photo reports at month 1, 3 and 6.",
+                          "We'll send photo reports at month 1, 3 and 6.",
                 textAlign: TextAlign.center,
                 style: t.bodyMedium?.copyWith(color: AppColors.textMuted),
               ),
               const SizedBox(height: 24),
               Panel(
-                child: Column(children: [
-                  if (p != null) ...[
-                    Text(p.title, style: t.titleMedium, textAlign: TextAlign.center),
-                    const Divider(height: 24),
-                    KeyValue('Species', p.speciesName.isEmpty ? p.ecosystem.label : p.speciesName),
-                    KeyValue('Quantity', '$quantity'),
+                child: Column(
+                  children: [
+                    if (p != null) ...[
+                      Text(p.title, style: t.titleMedium, textAlign: TextAlign.center),
+                      const Divider(height: 24),
+                      KeyValue('Species', p.speciesName.isEmpty ? p.ecosystem.label : p.speciesName),
+                      KeyValue('Quantity', '$quantity'),
+                    ],
+                    KeyValue(
+                      'Amount',
+                      d.pointsBurned > 0 && d.netAmount == 0
+                          ? '${Fmt.number(d.pointsBurned)} points'
+                          : Fmt.money(d.grossAmount, d.currency),
+                    ),
+                    if (d.pointsBurned > 0 && d.netAmount > 0) KeyValue('Points used', Fmt.number(d.pointsBurned)),
+                    KeyValue('Payment date', Fmt.dateTime(d.paidAt ?? d.createdAt)),
+                    KeyValue('Payment method', Fmt.enumLabel(d.paymentMethod)),
+                    KeyValue('Transaction ID', d.id.length > 13 ? d.id.substring(0, 13).toUpperCase() : d.id),
                   ],
-                  KeyValue('Amount',
-                      d.pointsBurned > 0 && d.netAmount == 0 ? '${Fmt.number(d.pointsBurned)} points' : Fmt.money(d.grossAmount, d.currency)),
-                  if (d.pointsBurned > 0 && d.netAmount > 0) KeyValue('Points used', Fmt.number(d.pointsBurned)),
-                  KeyValue('Payment date', Fmt.dateTime(d.paidAt ?? d.createdAt)),
-                  KeyValue('Payment method', Fmt.enumLabel(d.paymentMethod)),
-                  KeyValue('Transaction ID', d.id.length > 13 ? d.id.substring(0, 13).toUpperCase() : d.id),
-                ]),
+                ),
               ),
               const SizedBox(height: 24),
               FilledButton(

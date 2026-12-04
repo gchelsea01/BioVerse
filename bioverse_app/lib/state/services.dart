@@ -9,11 +9,11 @@ import '../services/user_service.dart';
 /// Single place that wires services to one shared [ApiClient].
 class Services {
   Services._(this.api)
-      : auth = AuthService(api),
-        user = UserService(api),
-        conservation = ConservationService(api),
-        donations = DonationService(api),
-        game = GameService(api);
+    : auth = AuthService(api),
+      user = UserService(api),
+      conservation = ConservationService(api),
+      donations = DonationService(api),
+      game = GameService(api);
 
   factory Services.create() => Services._(ApiClient(TokenStorage()));
 

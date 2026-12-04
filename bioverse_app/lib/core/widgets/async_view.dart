@@ -5,14 +5,7 @@ import '../theme/app_colors.dart';
 
 /// Loads [future] and renders loading, error (with retry), empty, or data.
 class AsyncView<T> extends StatefulWidget {
-  const AsyncView({
-    super.key,
-    required this.load,
-    required this.builder,
-    this.isEmpty,
-    this.empty,
-    this.loading,
-  });
+  const AsyncView({super.key, required this.load, required this.builder, this.isEmpty, this.empty, this.loading});
 
   final Future<T> Function() load;
   final Widget Function(BuildContext context, T data, Future<void> Function() reload) builder;
@@ -41,7 +34,10 @@ class _AsyncViewState<T> extends State<AsyncView<T>> {
       future: _future,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return widget.loading ?? const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()));
+          return widget.loading ??
+              const Center(
+                child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()),
+              );
         }
         if (snap.hasError) {
           return ErrorState(message: ApiException.from(snap.error!).message, onRetry: _reload);
@@ -115,7 +111,11 @@ class EmptyState extends StatelessWidget {
             Text(title, style: t.titleMedium, textAlign: TextAlign.center),
             if (message != null) ...[
               const SizedBox(height: 6),
-              Text(message!, style: t.bodyMedium?.copyWith(color: AppColors.textMuted), textAlign: TextAlign.center),
+              Text(
+                message!,
+                style: t.bodyMedium?.copyWith(color: AppColors.textMuted),
+                textAlign: TextAlign.center,
+              ),
             ],
             if (action != null) ...[const SizedBox(height: 16), action!],
           ],

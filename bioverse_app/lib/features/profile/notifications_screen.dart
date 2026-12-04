@@ -32,7 +32,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   IconData _icon(String type) {
     if (type.contains('donation') || type.contains('payment')) return Icons.volunteer_activism_rounded;
     if (type.contains('mission')) return Icons.flag_rounded;
-    if (type.contains('milestone') || type.contains('coral') || type.contains('photo')) return Icons.photo_camera_rounded;
+    if (type.contains('milestone') || type.contains('coral') || type.contains('photo'))
+      return Icons.photo_camera_rounded;
     if (type.contains('streak')) return Icons.local_fire_department_rounded;
     return Icons.notifications_rounded;
   }
@@ -61,13 +62,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               final unread = !n.isRead && !_read.contains(n.id);
               return ListTile(
                 tileColor: unread ? AppColors.mint : null,
-                leading: CircleAvatar(backgroundColor: AppColors.mintStrong, child: Icon(_icon(n.type), color: AppColors.primary)),
+                leading: CircleAvatar(
+                  backgroundColor: AppColors.mintStrong,
+                  child: Icon(_icon(n.type), color: AppColors.primary),
+                ),
                 title: Text(n.title, style: TextStyle(fontWeight: unread ? FontWeight.w800 : FontWeight.w600)),
-                subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(n.body),
-                  const SizedBox(height: 2),
-                  Text(Fmt.relative(n.createdAt), style: t.labelSmall?.copyWith(color: AppColors.textMuted)),
-                ]),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(n.body),
+                    const SizedBox(height: 2),
+                    Text(Fmt.relative(n.createdAt), style: t.labelSmall?.copyWith(color: AppColors.textMuted)),
+                  ],
+                ),
                 onTap: unread
                     ? () {
                         setState(() => _read.add(n.id));

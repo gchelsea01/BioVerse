@@ -43,18 +43,21 @@ class _MissionDetailScreenState extends State<MissionDetailScreen> {
       context: context,
       showDragHandle: true,
       builder: (c) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(
-            leading: const Icon(Icons.photo_camera_rounded),
-            title: const Text('Take a photo'),
-            onTap: () => Navigator.pop(c, ImageSource.camera),
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_library_rounded),
-            title: const Text('Choose from gallery'),
-            onTap: () => Navigator.pop(c, ImageSource.gallery),
-          ),
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_rounded),
+              title: const Text('Take a photo'),
+              onTap: () => Navigator.pop(c, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_rounded),
+              title: const Text('Choose from gallery'),
+              onTap: () => Navigator.pop(c, ImageSource.gallery),
+            ),
+          ],
+        ),
       ),
     );
     if (source != null) await _pick(source);
@@ -72,7 +75,9 @@ class _MissionDetailScreenState extends State<MissionDetailScreen> {
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => SubmissionStatusScreen(mission: m, submission: receipt)),
+        MaterialPageRoute(
+          builder: (_) => SubmissionStatusScreen(mission: m, submission: receipt),
+        ),
       );
     } catch (e) {
       if (!mounted) return;
@@ -82,7 +87,9 @@ class _MissionDetailScreenState extends State<MissionDetailScreen> {
       showError(
         context,
         (err.statusCode ?? 0) >= 500
-            ? ApiException('Our photo checker is unavailable right now. Your photo was not lost; please try again later.')
+            ? ApiException(
+                'Our photo checker is unavailable right now. Your photo was not lost; please try again later.',
+              )
             : err,
       );
     } finally {
@@ -96,60 +103,83 @@ class _MissionDetailScreenState extends State<MissionDetailScreen> {
     final steps = m.steps;
     return Scaffold(
       appBar: AppBar(title: Text(m.title, overflow: TextOverflow.ellipsis)),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: _photo != null
-              ? Image.file(_photo!, height: 220, fit: BoxFit.cover)
-              : m.imageUrl != null
-                  ? NetImage(m.imageUrl, height: 200, radius: 0, icon: missionIcon(m))
-                  : Container(
-                      height: 180,
-                      color: AppColors.mint,
-                      alignment: Alignment.center,
-                      child: Icon(missionIcon(m), size: 72, color: AppColors.primary),
-                    ),
-        ),
-        const SizedBox(height: 12),
-        Row(children: [
-          Expanded(child: InfoTile(icon: Icons.toll_rounded, label: 'Points', value: '+${m.points}')),
-          const SizedBox(width: 8),
-          Expanded(child: InfoTile(icon: Icons.bolt_rounded, label: 'Pet XP', value: '+${m.xp}')),
-          if (m.estimatedMinutes != null) ...[
-            const SizedBox(width: 8),
-            Expanded(child: InfoTile(icon: Icons.schedule_rounded, label: 'Time', value: '${m.estimatedMinutes} min')),
-          ] else if (m.difficulty != null) ...[
-            const SizedBox(width: 8),
-            Expanded(child: InfoTile(icon: Icons.speed_rounded, label: 'Level', value: m.difficulty!)),
-          ],
-        ]),
-        const SizedBox(height: 20),
-        Text('About this mission', style: t.titleLarge),
-        const SizedBox(height: 6),
-        Text(m.description, style: t.bodyMedium?.copyWith(height: 1.45)),
-        if (steps.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          Text('How to complete it', style: t.titleLarge),
-          const SizedBox(height: 8),
-          for (var i = 0; i < steps.length; i++)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                CircleAvatar(
-                  radius: 12,
-                  backgroundColor: AppColors.primary,
-                  child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: _photo != null
+                ? Image.file(_photo!, height: 220, fit: BoxFit.cover)
+                : m.imageUrl != null
+                ? NetImage(m.imageUrl, height: 200, radius: 0, icon: missionIcon(m))
+                : Container(
+                    height: 180,
+                    color: AppColors.mint,
+                    alignment: Alignment.center,
+                    child: Icon(missionIcon(m), size: 72, color: AppColors.primary),
+                  ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: InfoTile(icon: Icons.toll_rounded, label: 'Points', value: '+${m.points}'),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: InfoTile(icon: Icons.bolt_rounded, label: 'Pet XP', value: '+${m.xp}'),
+              ),
+              if (m.estimatedMinutes != null) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: InfoTile(icon: Icons.schedule_rounded, label: 'Time', value: '${m.estimatedMinutes} min'),
                 ),
-                const SizedBox(width: 10),
-                Expanded(child: Text(steps[i], style: t.bodyMedium)),
-              ]),
+              ] else if (m.difficulty != null) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: InfoTile(icon: Icons.speed_rounded, label: 'Level', value: m.difficulty!),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 20),
+          Text('About this mission', style: t.titleLarge),
+          const SizedBox(height: 6),
+          Text(m.description, style: t.bodyMedium?.copyWith(height: 1.45)),
+          if (steps.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            Text('How to complete it', style: t.titleLarge),
+            const SizedBox(height: 8),
+            for (var i = 0; i < steps.length; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CircleAvatar(
+                      radius: 12,
+                      backgroundColor: AppColors.primary,
+                      child: Text(
+                        '${i + 1}',
+                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(steps[i], style: t.bodyMedium)),
+                  ],
+                ),
+              ),
+          ],
+          if (_photo != null) ...[
+            const SizedBox(height: 16),
+            TextButton.icon(
+              onPressed: _chooseSource,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Retake photo'),
             ),
+          ],
         ],
-        if (_photo != null) ...[
-          const SizedBox(height: 16),
-          TextButton.icon(onPressed: _chooseSource, icon: const Icon(Icons.refresh_rounded), label: const Text('Retake photo')),
-        ],
-      ]),
+      ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),

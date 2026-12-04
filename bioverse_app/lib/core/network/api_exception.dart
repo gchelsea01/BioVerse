@@ -18,8 +18,7 @@ class ApiException implements Exception {
       final res = error.response;
       if (res == null) {
         return ApiException(
-          error.type == DioExceptionType.connectionTimeout ||
-                  error.type == DioExceptionType.receiveTimeout
+          error.type == DioExceptionType.connectionTimeout || error.type == DioExceptionType.receiveTimeout
               ? 'Server is taking too long to respond. Please try again.'
               : 'No internet connection. Check your network and try again.',
         );
@@ -49,14 +48,14 @@ class ApiException implements Exception {
   }
 
   static String _fallback(int? status) => switch (status) {
-        400 => 'Some of the data is invalid.',
-        401 => 'Your session has expired. Please log in again.',
-        403 => 'You are not allowed to do this.',
-        404 => 'Data not found.',
-        409 => 'This data already exists.',
-        429 => 'Too many attempts. Please wait a moment.',
-        _ => 'Server error. Please try again later.',
-      };
+    400 => 'Some of the data is invalid.',
+    401 => 'Your session has expired. Please log in again.',
+    403 => 'You are not allowed to do this.',
+    404 => 'Data not found.',
+    409 => 'This data already exists.',
+    429 => 'Too many attempts. Please wait a moment.',
+    _ => 'Server error. Please try again later.',
+  };
 
   @override
   String toString() => message;

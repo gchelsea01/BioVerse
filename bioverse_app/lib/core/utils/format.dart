@@ -7,8 +7,11 @@ class Fmt {
     if (currency == 'IDR') {
       return NumberFormat.currency(locale: 'id_ID', symbol: 'Rp', decimalDigits: 0).format(amount);
     }
-    return NumberFormat.currency(locale: 'en_US', symbol: currency == 'USD' ? '\$' : '$currency ', decimalDigits: 2)
-        .format(amount);
+    return NumberFormat.currency(
+      locale: 'en_US',
+      symbol: currency == 'USD' ? '\$' : '$currency ',
+      decimalDigits: 2,
+    ).format(amount);
   }
 
   static String number(num value) => NumberFormat.decimalPattern('en_US').format(value);

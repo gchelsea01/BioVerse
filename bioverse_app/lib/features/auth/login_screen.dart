@@ -62,44 +62,52 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Form(
             key: _form,
             child: AutofillGroup(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                const AuthHeader(
-                  title: 'Welcome back',
-                  subtitle: 'Log in to check on your corals, trees, and eco buddy.',
-                ),
-                LabeledField(
-                  label: 'Email address',
-                  controller: _email,
-                  hint: 'you@example.com',
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                  validator: Validators.email,
-                ),
-                PasswordField(
-                  label: 'Password',
-                  controller: _password,
-                  validator: (v) => Validators.required(v, 'Password'),
-                  onSubmitted: (_) => _submit(),
-                ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ForgotPasswordScreen())),
-                    child: const Text('Forgot password?'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const AuthHeader(
+                    title: 'Welcome back',
+                    subtitle: 'Log in to check on your corals, trees, and eco buddy.',
                   ),
-                ),
-                const SizedBox(height: 8),
-                LoadingButton(label: 'Log in', loading: _loading, muted: !_ready, onPressed: _submit),
-                const GoogleAuthSection(),
-                const SizedBox(height: 20),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text("Don't have an account?", style: TextStyle(color: AppColors.textMuted)),
-                  TextButton(
-                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterScreen())),
-                    child: const Text('Sign up'),
+                  LabeledField(
+                    label: 'Email address',
+                    controller: _email,
+                    hint: 'you@example.com',
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    validator: Validators.email,
                   ),
-                ]),
-              ]),
+                  PasswordField(
+                    label: 'Password',
+                    controller: _password,
+                    validator: (v) => Validators.required(v, 'Password'),
+                    onSubmitted: (_) => _submit(),
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () =>
+                          Navigator.push(context, MaterialPageRoute(builder: (_) => const ForgotPasswordScreen())),
+                      child: const Text('Forgot password?'),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  LoadingButton(label: 'Log in', loading: _loading, muted: !_ready, onPressed: _submit),
+                  const GoogleAuthSection(),
+                  const SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text("Don't have an account?", style: TextStyle(color: AppColors.textMuted)),
+                      TextButton(
+                        onPressed: () =>
+                            Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterScreen())),
+                        child: const Text('Sign up'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),

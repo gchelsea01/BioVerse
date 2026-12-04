@@ -23,10 +23,7 @@ class AppTheme {
     );
 
     final base = ThemeData(useMaterial3: true, colorScheme: scheme, fontFamily: bodyFont);
-    final textTheme = base.textTheme.apply(
-      bodyColor: AppColors.text,
-      displayColor: AppColors.text,
-    );
+    final textTheme = base.textTheme.apply(bodyColor: AppColors.text, displayColor: AppColors.text);
     TextStyle? heading(TextStyle? s, FontWeight w, double size) =>
         s?.copyWith(fontFamily: headingFont, fontWeight: w, fontSize: size, color: AppColors.navy, letterSpacing: -0.3);
     TextStyle? body(TextStyle? s, double size, [FontWeight? w]) => s?.copyWith(fontSize: size, fontWeight: w);
@@ -147,9 +144,8 @@ class AppTheme {
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
-          (states) => IconThemeData(
-            color: states.contains(WidgetState.selected) ? AppColors.navy : AppColors.textMuted,
-          ),
+          (states) =>
+              IconThemeData(color: states.contains(WidgetState.selected) ? AppColors.navy : AppColors.textMuted),
         ),
       ),
       snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
