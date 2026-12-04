@@ -46,7 +46,7 @@ export function ProjectsPage({ client, role, navigate }: { client: AdminApiClien
         setProjects(await client.listAdminProjects());
         setPublicOnly(false);
       } catch (err) {
-        // Finance and support can't call the admin list; fall back to what donors see.
+        // Older APIs only let super_admin/operations read the admin list; fall back to what donors see.
         if (err instanceof ApiProblem && err.status === 403 && !canEdit) {
           setProjects(await client.listPublicProjects());
           setPublicOnly(true);

@@ -89,8 +89,9 @@ locked, wait 15 minutes or ask a super admin to run `adminctl unlock`.
 The side panel on the form explains what donors see and shows a card preview. The **Urgent** badge is automatic: the
 app shows it when donations close within 30 days or the project is 80% funded.
 
-After creation you can change the title, description, goals, status, site health and price. Zone, ecosystem, units,
-targets and dates are fixed once created, and the current API doesn't update the image of an existing project.
+After creation you can change the title, description, goals, status, site health, price and cover image. Zone,
+ecosystem, units, targets and dates are fixed once created. Draft projects stay hidden from the app, even for someone
+who has the link.
 
 ### 4. Publish milestone (growth) photos
 

@@ -263,7 +263,8 @@ export function ProjectFormPage({
         };
         const saved = await client.updateProject(projectId, input);
         if (project && values.image_url !== project.image_url && saved && saved.image_url !== values.image_url) {
-          toast.error("Saved, but the image didn't change: the API can't update a project's image yet.");
+          // Only an older API (before image updates were supported) ignores image_url.
+          toast.error("Saved, but the image didn't change. Update the API to the latest version and try again.");
         } else {
           toast.success('Changes saved.');
         }
