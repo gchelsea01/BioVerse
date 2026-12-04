@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/config/env.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/spacing.dart';
 import '../../core/widgets/brand.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/pet_art.dart';
@@ -208,8 +210,14 @@ class AuthHeader extends StatelessWidget {
 /// Outlined Google Sign-In button connecting to `POST /v1/app/auth/google`
 /// via `Session.loginWithGoogle(idToken)`. Prompts for an OAuth ID token when
 /// running without native `GOOGLE_SERVER_CLIENT_ID` configuration.
+/// "Continue with Google" using the native Android account picker. Hidden
+/// unless the build sets GOOGLE_SERVER_CLIENT_ID (the OAuth *web* client id
+/// that the backend's GOOGLE_CLIENT_ID also uses), so a half-configured build
+/// never shows a button that cannot work.
 class GoogleAuthSection extends StatefulWidget {
-  const GoogleAuthSection({super.key});
+  const GoogleAuthSection({super.key, this.serverClientId = Env.googleServerClientId});
+
+  final String serverClientId;
 
   @override
   State<GoogleAuthSection> createState() => _GoogleAuthSectionState();
@@ -225,48 +233,31 @@ const _googleLogoSvg = '''
 ''';
 
 class _GoogleAuthSectionState extends State<GoogleAuthSection> {
+  static Future<void>? _initialized;
   bool _loading = false;
 
   Future<void> _onPressed() async {
-    final tokenController = TextEditingController();
-    final hasClientId = Env.googleServerClientId.isNotEmpty;
-    final token = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Continue with Google'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              hasClientId
-                  ? 'Paste a Google ID token from OAuth Play/Web sign-in to verify against /v1/app/auth/google.'
-                  : 'Configure --dart-define=GOOGLE_SERVER_CLIENT_ID=<web_client_id> and Android SHA-1 in Google Cloud Console for one-tap Sign-In, or paste a Google ID token below to test.',
-              style: Theme.of(ctx).textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: tokenController,
-              decoration: const InputDecoration(
-                labelText: 'Google ID Token (JWT)',
-                hintText: 'eyJhbGciOiJSUzI1NiIs...',
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, tokenController.text.trim()), child: const Text('Verify')),
-        ],
-      ),
-    );
-    tokenController.dispose();
-    if (token == null || token.isEmpty || !mounted) return;
-
     setState(() => _loading = true);
     try {
-      await context.read<Session>().loginWithGoogle(token);
+      final google = GoogleSignIn.instance;
+      await (_initialized ??= google.initialize(serverClientId: widget.serverClientId));
+      final account = await google.authenticate();
+      final idToken = account.authentication.idToken;
+      if (idToken == null) throw StateError('Google did not return an ID token');
+      if (!mounted) return;
+      await context.read<Session>().loginWithGoogle(idToken);
       if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+    } on GoogleSignInException catch (e) {
+      if (!mounted) return;
+      switch (e.code) {
+        case GoogleSignInExceptionCode.canceled:
+          break; // The user closed the picker; nothing to report.
+        case GoogleSignInExceptionCode.clientConfigurationError:
+        case GoogleSignInExceptionCode.providerConfigurationError:
+          showMessage(context, 'Google sign-in is not set up for this build yet. Use email and password.');
+        default:
+          showMessage(context, 'Google sign-in did not finish. Please try again.');
+      }
     } catch (e) {
       if (mounted) showError(context, e);
     } finally {
@@ -276,21 +267,22 @@ class _GoogleAuthSectionState extends State<GoogleAuthSection> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.serverClientId.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 14),
+        const SizedBox(height: Gap.lg),
         Row(
           children: [
             const Expanded(child: Divider(color: AppColors.border)),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: Gap.md),
               child: Text('or', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.textMuted)),
             ),
             const Expanded(child: Divider(color: AppColors.border)),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: Gap.lg),
         OutlinedButton.icon(
           onPressed: _loading ? null : _onPressed,
           style: OutlinedButton.styleFrom(

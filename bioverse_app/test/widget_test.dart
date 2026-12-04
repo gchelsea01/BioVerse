@@ -2,6 +2,7 @@ import 'package:bioverse_app/core/theme/app_theme.dart';
 import 'package:bioverse_app/core/utils/format.dart';
 import 'package:bioverse_app/core/widgets/net_image.dart';
 import 'package:bioverse_app/core/widgets/pet_art.dart';
+import 'package:bioverse_app/features/auth/auth_widgets.dart';
 import 'package:bioverse_app/features/auth/login_screen.dart';
 import 'package:bioverse_app/models/conservation.dart';
 import 'package:bioverse_app/models/gamification.dart';
@@ -41,10 +42,14 @@ void main() {
   });
 
   testWidgets('pet mascot renders for every ecosystem', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.light(),
-      home: const Scaffold(body: PetArt(species: 'tree', stage: GrowthStage.adult)),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const Scaffold(
+          body: PetArt(species: 'tree', stage: GrowthStage.adult),
+        ),
+      ),
+    );
     await tester.pump();
     expect(find.byType(PetArt), findsOneWidget);
   });
@@ -56,25 +61,35 @@ void main() {
   });
 
   testWidgets('NetImage accepts an infinite width without throwing', (tester) async {
-    await tester.pumpWidget(const MaterialApp(
-      home: Scaffold(body: Column(children: [NetImage('https://images.unsplash.com/photo-1', height: 100, width: double.infinity)])),
-    ));
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [NetImage('https://images.unsplash.com/photo-1', height: 100, width: double.infinity)],
+          ),
+        ),
+      ),
+    );
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('PetArt renders stage badges and low-health care indicator', (tester) async {
     for (final stage in GrowthStage.values) {
-      await tester.pumpWidget(MaterialApp(
-        theme: AppTheme.light(),
-        home: Scaffold(body: PetArt(species: 'coral', stage: stage, health: 25)),
-      ));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: PetArt(species: 'coral', stage: stage, health: 25),
+          ),
+        ),
+      );
       await tester.pump();
       expect(find.text(stage.label), findsOneWidget);
       expect(find.text('Care'), findsOneWidget);
     }
   });
 
-  testWidgets('LoginScreen shows Google sign-in alongside email login', (tester) async {
+  testWidgets('LoginScreen hides Google sign-in when the build has no client id', (tester) async {
     final session = Session(Services.create());
     await tester.pumpWidget(
       ChangeNotifierProvider<Session>.value(
@@ -84,6 +99,16 @@ void main() {
     );
     await tester.pump();
     expect(find.text('Log in'), findsOneWidget);
+    expect(find.text('Continue with Google'), findsNothing);
+  });
+
+  testWidgets('Google sign-in button shows once a client id is configured', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const Scaffold(body: GoogleAuthSection(serverClientId: 'test-web-client-id')),
+      ),
+    );
     expect(find.text('Continue with Google'), findsOneWidget);
   });
 }

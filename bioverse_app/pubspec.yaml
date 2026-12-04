@@ -48,6 +48,7 @@ dependencies:
   flutter_svg: ^2.5.1
   retrofit: ^4.10.0
   dio: ^5.11.1
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:
