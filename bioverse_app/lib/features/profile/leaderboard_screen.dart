@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/utils/format.dart';
+import '../../core/theme/spacing.dart';
 import '../../core/widgets/async_view.dart';
 import '../../core/widgets/common.dart';
 import '../../models/gamification.dart';
 import '../../state/services.dart';
+import '../../state/session.dart';
 
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});
@@ -26,7 +27,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: const EdgeInsets.fromLTRB(Gap.page, Gap.xs, Gap.page, Gap.sm),
             child: SegmentedButton<String>(
               segments: const [
                 ButtonSegment(value: 'this_month', label: Text('This month')),
@@ -44,7 +45,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               isEmpty: (l) => l.isEmpty,
               empty: const EmptyState(title: 'No supporters in this period yet', icon: Icons.emoji_events_outlined),
               builder: (context, list, _) => ListView.separated(
-                padding: const EdgeInsets.all(16),
+                padding: Insets.page,
                 itemCount: list.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 8),
                 itemBuilder: (_, i) {
@@ -79,7 +80,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                             ],
                           ),
                         ),
-                        Text(Fmt.money(e.totalUsd, 'USD'), style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                        Text(
+                          context.watch<Session>().price(e.totalUsd, 'USD'),
+                          style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                        ),
                       ],
                     ),
                   );

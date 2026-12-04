@@ -19,6 +19,14 @@ class DonationService {
   DonationService(this._api);
   final ApiClient _api;
 
+  /// Latest USD→IDR rate. Project prices are stored in USD but charged in
+  /// rupiah, so the app shows rupiah using the same rate the backend uses.
+  Future<double?> usdToIdr() async {
+    final j = await _api.get<Json>('/app/catalog/exchange-rate', query: {'base': 'USD', 'quote': 'IDR'}, auth: false);
+    final rate = double.tryParse('${j['rate']}');
+    return (rate != null && rate > 0) ? rate : null;
+  }
+
   Future<Donation> checkout({
     required Project project,
     required int quantity,

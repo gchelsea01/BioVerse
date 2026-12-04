@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/spacing.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/badges.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/net_image.dart';
 import '../../models/conservation.dart';
+import '../../state/session.dart';
 import '../donation/checkout_screen.dart';
 import '../donation/subscription_setup_screen.dart';
 
@@ -43,7 +46,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(p.title, overflow: TextOverflow.ellipsis)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: Insets.page,
         children: [
           NetImage(p.imageUrl, height: 200, icon: p.ecosystem.icon),
           const SizedBox(height: 16),
@@ -131,20 +134,20 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
           if (p.isOpen) ...[
             Text('How would you like to give?', style: t.titleLarge),
             const SizedBox(height: 10),
-            _ModeOption(
+            ChoiceTile(
               selected: _mode == GiveMode.once,
               icon: Icons.favorite_rounded,
               title: 'One-time donation',
-              body:
+              subtitle:
                   'Pay once. Your ${p.ecosystem.unitName}s are planted and you get photo reports at month 1, 3 and 6.',
               onTap: () => setState(() => _mode = GiveMode.once),
             ),
             const SizedBox(height: 8),
-            _ModeOption(
+            ChoiceTile(
               selected: _mode == GiveMode.monthly,
               icon: Icons.autorenew_rounded,
               title: 'Monthly support',
-              body: 'Charged automatically every month to keep your units maintained. Pause or cancel anytime from Profile.',
+              subtitle: 'Charged automatically every month to keep your units maintained. Pause or cancel anytime from Profile.',
               onTap: () => setState(() => _mode = GiveMode.monthly),
             ),
             const SizedBox(height: 16),
@@ -162,7 +165,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                               style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                             ),
                             Text(
-                              '${Fmt.money(p.pricePerUnit, p.currency)} each',
+                              '${context.watch<Session>().price(p.pricePerUnit, p.currency)} each',
                               style: t.bodySmall?.copyWith(color: AppColors.textMuted),
                             ),
                           ],
@@ -178,7 +181,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                   const Divider(height: 24),
                   KeyValue(
                     _mode == GiveMode.once ? 'Total' : 'Unit cost per month',
-                    Fmt.money(total, p.currency),
+                    context.watch<Session>().price(total, p.currency),
                     bold: true,
                   ),
                 ],
@@ -198,7 +201,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
       bottomNavigationBar: p.isOpen
           ? SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                padding: Insets.bottomBar,
                 child: FilledButton(
                   onPressed: _continue,
                   child: Text(_mode == GiveMode.once ? 'Continue to payment' : 'Set up monthly support'),
@@ -206,66 +209,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
               ),
             )
           : null,
-    );
-  }
-}
-
-class _ModeOption extends StatelessWidget {
-  const _ModeOption({
-    required this.selected,
-    required this.icon,
-    required this.title,
-    required this.body,
-    required this.onTap,
-  });
-  final bool selected;
-  final IconData icon;
-  final String title;
-  final String body;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Material(
-      color: selected ? AppColors.mint : AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                color: selected ? AppColors.primary : AppColors.textMuted,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(icon, size: 18, color: AppColors.primary),
-                        const SizedBox(width: 6),
-                        Text(title, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(body, style: t.bodySmall?.copyWith(color: AppColors.textMuted, height: 1.4)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

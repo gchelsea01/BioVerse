@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/format.dart';
@@ -6,6 +7,7 @@ import '../../core/widgets/badges.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/net_image.dart';
 import '../../models/conservation.dart';
+import '../../state/session.dart';
 import 'project_detail_screen.dart';
 
 void openProject(BuildContext context, Project project) =>
@@ -40,8 +42,8 @@ class ProjectCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(8)),
                     child: const Text(
-                      'URGENT',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11),
+                      'Urgent',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
                     ),
                   ),
                 ),
@@ -89,7 +91,7 @@ class ProjectCard extends StatelessWidget {
                     ),
                     const Spacer(),
                     Text(
-                      '${Fmt.money(p.pricePerUnit, p.currency)} / unit',
+                      '${context.watch<Session>().price(p.pricePerUnit, p.currency)} / ${p.ecosystem.unitName}',
                       style: t.labelMedium?.copyWith(color: AppColors.textMuted),
                     ),
                   ],
@@ -138,11 +140,16 @@ class ProjectMiniCard extends StatelessWidget {
                   Progress(p.progress, color: p.ecosystem.color, height: 6),
                   const SizedBox(height: 4),
                   Text(
-                    '${(p.progress * 100).round()}% funded${p.locationName != null ? ' • ${p.locationName}' : ''}',
-                    style: t.labelSmall?.copyWith(color: AppColors.textMuted),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    '${(p.progress * 100).round()}% funded',
+                    style: t.labelMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
+                  if (p.locationName != null)
+                    Text(
+                      p.locationName!,
+                      style: t.labelSmall?.copyWith(color: AppColors.textMuted),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                 ],
               ),
             ),

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/utils/format.dart';
+import '../../core/theme/spacing.dart';
 import '../../core/widgets/async_view.dart';
 import '../../core/widgets/badges.dart';
 import '../../core/widgets/common.dart';
@@ -10,6 +10,7 @@ import '../../models/conservation.dart';
 import '../../models/gamification.dart';
 import '../../models/json.dart';
 import '../../state/services.dart';
+import '../../state/session.dart';
 import '../donation/donation_history_screen.dart';
 import '../profile/leaderboard_screen.dart';
 import 'project_card.dart';
@@ -61,7 +62,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           return RefreshIndicator(
             onRefresh: reload,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+              padding: Insets.page,
               children: [
                 if (ranking.isNotEmpty) ...[
                   _TopSupporters(ranking: ranking.take(3).toList()),
@@ -159,7 +160,10 @@ class _TopSupporters extends StatelessWidget {
                   Expanded(
                     child: Text(r.name, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                   ),
-                  Text(Fmt.money(r.totalUsd, 'USD'), style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(
+                    context.watch<Session>().price(r.totalUsd, 'USD'),
+                    style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                  ),
                 ],
               ),
             ),
