@@ -98,17 +98,19 @@ Dokumen terkait (jangan diduplikasi, rujuk saja):
 | M8 | Aset dari tim desain: logo SVG, maskot per tahap tumbuh (opsional) | desainer | `docs/ASSETS.md` | [ ] |
 | M9 | Siapkan HP Android untuk demo + build release yang menunjuk ke produksi | perangkat fisik | §6.4 | [ ] |
 | M10 | Rapikan Figma: buat color & text styles (sekarang 134 warna lepas, font campur) | desainer | — | [ ] |
+| M11 | **Storage foto publik**: buat bucket S3/R2 produksi dengan akses baca publik untuk prefix `content_assets/` dan `field_evidence/`, lalu isi `STORAGE_PUBLIC_BASE_URL` (mis. URL CDN bucket). Tanpa ini foto proyek dari web admin tidak tampil di app | akun cloud storage | `bioverse-backend/docs/LOCAL_DEV.md` (contoh lokal SeaweedFS) | [ ] |
+| M12 | Pastikan tabel `exchange_rates` produksi punya kurs USD→IDR terbaru (dipakai app untuk menampilkan harga dalam Rupiah dan oleh checkout) | akses DB/admin | endpoint `GET /v1/app/catalog/exchange-rate` | [ ] |
 
 ### 3.2. Bisa dikerjakan developer/Claude [C]
 | # | Tugas | Status |
 |---|---|---|
 | C1 | Commit pekerjaan 28 Nov yang tertinggal (Google entry, badge pet, web B2B, export B2B, EXIF, seed 00017) setelah lulus test | [x] |
 | C2 | Backend lokal aman (Postgres 5434, SeaweedFS, API 8090) + panduan `LOCAL_DEV.md` | [~] |
-| C3 | CLI `adminctl` untuk membuat admin pertama (hash argon2id) | [ ] |
+| C3 | CLI `adminctl` untuk membuat admin pertama (hash argon2id) | [x] |
 | C4 | Endpoint admin yang kurang untuk panel admin (list proyek termasuk draft, upload foto milestone, dll.) | [ ] |
 | C5 | **Web admin**: login + MFA, kelola zona & proyek (dengan foto), berita, review misi, foto milestone | [ ] |
-| C6 | App: rapikan spacing/margin (token spacing, padding halaman 20, jarak antar section), komponen pilihan yang dipakai ulang | [ ] |
-| C7 | App: Google Sign-In native (bukan tempel token); tombol disembunyikan bila belum dikonfigurasi | [ ] |
+| C6 | App: rapikan spacing/margin (token spacing, padding halaman 20, jarak antar section), komponen pilihan yang dipakai ulang; harga USD ditampilkan dalam Rupiah | [x] |
+| C7 | App: Google Sign-In native (bukan tempel token); tombol disembunyikan bila belum dikonfigurasi | [x] |
 | C8 | Pet edukatif per spesies: aset SVG 9 spesies + makanan, perawatan interaktif (drag makanan, gosok untuk membersihkan, elus), makanan salah memberi penjelasan | [ ] |
 | C9 | Hapus kode redundan (pilihan tile ganda, field guide per ekosistem, dependency tidak terpakai) | [ ] |
 | C10 | QA end-to-end di backend lokal (checkout→bayar→unit→riwayat, misi+upload, admin) + test otomatis | [ ] |
