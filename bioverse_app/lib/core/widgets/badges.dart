@@ -177,9 +177,10 @@ class EcosystemTag extends StatelessWidget {
         children: [
           Icon(ecosystem.icon, size: 14, color: ecosystem.color),
           const SizedBox(width: 4),
+          // Navy text: the ecosystem tints alone are too faint for small text.
           Text(
-            (label ?? ecosystem.label).toUpperCase(),
-            style: TextStyle(color: ecosystem.color, fontWeight: FontWeight.w800, fontSize: 11, letterSpacing: 0.5),
+            label ?? ecosystem.label,
+            style: const TextStyle(color: AppColors.navy, fontWeight: FontWeight.w700, fontSize: 12),
           ),
         ],
       ),

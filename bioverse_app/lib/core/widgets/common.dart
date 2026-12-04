@@ -2,22 +2,31 @@ import 'package:flutter/material.dart';
 
 import '../network/api_exception.dart';
 import '../theme/app_colors.dart';
+import '../theme/spacing.dart';
 
 class SectionHeader extends StatelessWidget {
-  const SectionHeader(this.title, {super.key, this.actionLabel, this.onAction});
+  const SectionHeader(this.title, {super.key, this.actionLabel, this.onAction, this.first = false});
   final String title;
   final String? actionLabel;
   final VoidCallback? onAction;
 
+  /// The first header on a page sits closer to the top.
+  final bool first;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 10),
+      padding: EdgeInsets.only(top: first ? Gap.sm : Gap.section, bottom: Gap.md),
       child: Row(
         children: [
           Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
           if (actionLabel != null)
             TextButton(
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.only(left: Gap.sm),
+                minimumSize: const Size(0, 36),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
               onPressed: onAction,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -66,6 +75,87 @@ class Panel extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(padding: padding, child: child),
+      ),
+    );
+  }
+}
+
+/// Radio-style card for every "pick one" list: payment method, one-time vs
+/// monthly, subscription plan.
+class ChoiceTile extends StatelessWidget {
+  const ChoiceTile({
+    super.key,
+    required this.selected,
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+    this.icon,
+    this.trailing,
+    this.enabled = true,
+  });
+
+  final bool selected;
+  final String title;
+  final String? subtitle;
+  final IconData? icon;
+  final Widget? trailing;
+  final VoidCallback onTap;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final muted = !enabled;
+    return Semantics(
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      button: true,
+      enabled: enabled,
+      child: Material(
+        color: selected ? AppColors.mint : AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: enabled ? onTap : null,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Icon(
+                  selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                  color: selected ? AppColors.primary : AppColors.textMuted,
+                ),
+                const SizedBox(width: Gap.md),
+                if (icon != null) ...[
+                  Icon(icon, size: 22, color: muted ? AppColors.textMuted : AppColors.primary),
+                  const SizedBox(width: Gap.sm + 2),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: t.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: muted ? AppColors.textMuted : AppColors.text,
+                        ),
+                      ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 2),
+                        Text(subtitle!, style: t.bodySmall?.copyWith(color: AppColors.textMuted, height: 1.4)),
+                      ],
+                    ],
+                  ),
+                ),
+                if (trailing != null) ...[const SizedBox(width: Gap.sm), trailing!],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
