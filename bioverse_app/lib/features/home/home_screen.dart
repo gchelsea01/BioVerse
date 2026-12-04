@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/spacing.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/async_view.dart';
 import '../../core/widgets/badges.dart';
@@ -66,7 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          padding: Insets.page,
           children: [
             Text('Hi, ${user?.firstName ?? 'Guardian'}', style: t.headlineSmall),
             Text(
@@ -74,7 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: t.bodyMedium?.copyWith(color: AppColors.textMuted),
             ),
             if (user != null && !user.isEmailVerified) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: Gap.lg),
               _Banner(
                 icon: Icons.mark_email_unread_rounded,
                 text: 'Verify your email to secure your account.',
@@ -82,9 +83,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VerifyEmailScreen())),
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: Gap.xl),
             _ImpactCard(key: ValueKey('impact$_version'), services: services),
-            const SizedBox(height: 16),
+            const SizedBox(height: Gap.lg),
             _PetCard(pet: session.pet, loaded: session.petLoaded, onOpen: () => shell.go(AppTab.pet)),
             SectionHeader(
               "Today's eco mission",
@@ -109,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: page.items.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  separatorBuilder: (_, _) => const SizedBox(width: Gap.md),
                   itemBuilder: (_, i) => ProjectMiniCard(project: page.items[i]),
                 ),
               ),
@@ -128,7 +129,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       label: 'Corals adopted',
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: Gap.sm),
                   Expanded(
                     child: _StatBox(
                       icon: Icons.park_rounded,
@@ -137,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       label: 'Trees planted',
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: Gap.sm),
                   Expanded(
                     child: _StatBox(
                       icon: Icons.groups_rounded,
@@ -162,7 +163,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     actionLabel: 'See all',
                     onAction: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NewsListScreen())),
                   ),
-                  for (final a in page.items.take(2)) ...[NewsTile(article: a), const SizedBox(height: 8)],
+                  for (final a in page.items.take(2)) ...[NewsTile(article: a), const SizedBox(height: Gap.sm)],
                 ],
               ),
             ),
@@ -218,39 +219,48 @@ class _ImpactCard extends StatelessWidget {
         int count(Ecosystem e) => units.items.where((u) => u.ecosystem == e).fold(0, (n, u) => n + u.quantity);
         return Panel(
           color: AppColors.mint,
+          padding: const EdgeInsets.fromLTRB(Gap.lg, Gap.sm, Gap.lg, Gap.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('YOUR CONTRIBUTION', style: t.labelMedium?.copyWith(color: AppColors.textMuted, letterSpacing: 0.8)),
-              const SizedBox(height: 2),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text('Your contribution', style: t.titleMedium?.copyWith(color: AppColors.navy)),
+                  ),
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.only(left: Gap.sm),
+                      minimumSize: const Size(0, 40),
+                    ),
+                    onPressed: () =>
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => const DonationHistoryScreen())),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [Text('Growth reports'), Icon(Icons.chevron_right_rounded, size: 20)],
+                    ),
+                  ),
+                ],
+              ),
               Text(
                 Fmt.money(stats.totalIn(currency), currency),
                 style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.navy),
               ),
+              const SizedBox(height: Gap.xs),
               Text(
-                '${Fmt.number(stats.unitsAdopted)} units adopted • ${stats.missionsCompleted} missions done',
+                '${Fmt.number(stats.unitsAdopted)} units adopted, ${stats.missionsCompleted} missions done',
                 style: t.bodySmall?.copyWith(color: AppColors.textMuted),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: Gap.lg),
               Row(
                 children: [
                   for (final e in Ecosystem.values) ...[
                     Expanded(
                       child: _EcoCount(ecosystem: e, count: count(e)),
                     ),
-                    if (e != Ecosystem.values.last) const SizedBox(width: 8),
+                    if (e != Ecosystem.values.last) const SizedBox(width: Gap.sm),
                   ],
                 ],
-              ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: () =>
-                      Navigator.push(context, MaterialPageRoute(builder: (_) => const DonationHistoryScreen())),
-                  icon: const Icon(Icons.photo_library_rounded, size: 18),
-                  label: const Text('See growth reports'),
-                ),
               ),
             ],
           ),
@@ -274,7 +284,7 @@ class _PetCard extends StatelessWidget {
     return HabitatBackground(
       ecosystem: p?.ecosystem ?? Ecosystem.coral,
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(Gap.lg),
         child: Row(
           children: [
             PetArt(
@@ -283,21 +293,35 @@ class _PetCard extends StatelessWidget {
               health: p?.health ?? 100,
               size: 104,
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: Gap.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('YOUR ECO BUDDY', style: t.labelSmall?.copyWith(color: AppColors.textMuted, letterSpacing: 0.8)),
-                  Text(p?.name ?? 'Adopt a pet', style: t.titleLarge),
-                  const SizedBox(height: 4),
+                  Text(p?.name ?? 'Adopt an eco buddy', style: t.titleLarge),
+                  const SizedBox(height: Gap.xs),
                   if (p != null) ...[
-                    Text('Level ${p.level} • ${p.stage.label} • ${p.mood}', style: t.bodySmall),
-                    const SizedBox(height: 6),
-                    Progress(p.health / 100, height: 6, color: p.health >= 40 ? AppColors.success : AppColors.danger),
+                    Text(
+                      'Level ${p.level} ${p.stage.label.toLowerCase()}, feeling ${p.mood.toLowerCase()}',
+                      style: t.bodySmall,
+                    ),
+                    const SizedBox(height: Gap.sm),
+                    Row(
+                      children: [
+                        Text('Health', style: t.labelSmall?.copyWith(color: AppColors.textMuted)),
+                        const SizedBox(width: Gap.sm),
+                        Expanded(
+                          child: Progress(
+                            p.health / 100,
+                            height: 6,
+                            color: p.health >= 40 ? AppColors.success : AppColors.danger,
+                          ),
+                        ),
+                      ],
+                    ),
                   ] else
                     Text('It grows as you complete eco missions.', style: t.bodySmall),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: Gap.md),
                   FilledButton(
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.navy,
@@ -327,12 +351,12 @@ class _StatBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Panel(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(Gap.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, color: color),
-          const SizedBox(height: 6),
+          const SizedBox(height: Gap.sm),
           Text(value, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
           Text(label, style: t.labelSmall?.copyWith(color: AppColors.textMuted)),
         ],
@@ -352,7 +376,7 @@ class _EcoCount extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+      padding: const EdgeInsets.symmetric(vertical: Gap.md, horizontal: Gap.xs),
       decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border.all(color: AppColors.border),
