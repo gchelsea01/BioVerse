@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/spacing.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/badges.dart';
 import '../../core/widgets/common.dart';
@@ -85,13 +86,17 @@ class ProjectCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    Text(
-                      '${Fmt.number(p.fundedUnits)} of ${Fmt.number(p.targetUnits)} ${p.ecosystem.unitName}s',
-                      style: t.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+                    Expanded(
+                      child: Text(
+                        '${Fmt.number(p.fundedUnits)} of ${Fmt.number(p.targetUnits)} ${p.ecosystem.unitName}s',
+                        style: t.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: Gap.sm),
                     Text(
-                      '${context.watch<Session>().price(p.pricePerUnit, p.currency)} / ${p.ecosystem.unitName}',
+                      '${context.watch<Session>().price(p.pricePerUnit, p.currency)} each',
                       style: t.labelMedium?.copyWith(color: AppColors.textMuted),
                     ),
                   ],
