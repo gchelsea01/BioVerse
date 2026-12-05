@@ -290,6 +290,13 @@ export function LoginPage({
             </button>
           </form>
         )}
+
+        <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--slate-200)', textAlign: 'center', fontSize: 12, color: 'var(--slate-500)' }}>
+          Corporate ESG partner?{' '}
+          <a href="/" style={{ color: 'var(--navy-900)', fontWeight: 700, textDecoration: 'none' }}>
+            Open B2B ESG Portal →
+          </a>
+        </div>
       </div>
     </div>
   );

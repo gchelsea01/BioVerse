@@ -276,10 +276,16 @@ export function App() {
             </button>
           </form>
 
-          <div style={{ margin: '18px 0', borderTop: '1px solid var(--slate-200)', paddingTop: 16 }}>
+          <div style={{ margin: '18px 0 10px', borderTop: '1px solid var(--slate-200)', paddingTop: 16 }}>
             <button type="button" className="btn-teal" style={{ width: '100%' }} onClick={enterDemo}>
               Open Interactive Demo (PT Samudera Nusantara Tbk)
             </button>
+          </div>
+          <div style={{ textAlign: 'center', fontSize: 12, color: 'var(--slate-500)' }}>
+            BioVerse Operations Team?{' '}
+            <a href="/admin" style={{ color: 'var(--navy-900)', fontWeight: 700, textDecoration: 'none' }}>
+              Open Admin Console →
+            </a>
           </div>
         </div>
       </div>

@@ -6,6 +6,7 @@ describe('Bioverse B2B Portal', () => {
     render(<App />);
 
     expect(screen.getByText('Bioverse B2B Portal')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Open Admin Console/i })).toHaveAttribute('href', '/admin');
     fireEvent.click(screen.getByRole('button', { name: /Open Interactive Demo/i }));
 
     // 1. Dashboard Overview KPIs, SROI, Brand Asset, Biodiversity table
