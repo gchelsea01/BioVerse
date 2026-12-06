@@ -19,6 +19,7 @@ import {
   DEMO_SETTINGS,
   DEMO_VISUAL_PROOF,
 } from './demoData';
+import { buildDemoMetricsCSV, demoSampleFor, saveBlob, saveUrl } from './demoDownloads';
 import { BrandAssetsPage } from './pages/BrandAssetsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EsgReportsPage } from './pages/EsgReportsPage';
@@ -69,6 +70,11 @@ export function App() {
   const notifyErr = (err: unknown) => {
     setToast('');
     setErrToast(err instanceof Error ? err.message : 'Operation failed');
+  };
+
+  const downloadDemoFile = (file: string, message: string) => {
+    saveUrl(`${import.meta.env.BASE_URL}demo/${file}`, file);
+    notify(message);
   };
 
   const loadAllLive = async () => {
@@ -156,17 +162,17 @@ export function App() {
 
   const handleDownloadReport = async (reportId: string, format: 'pdf' | 'csv' | 'zip') => {
     if (mode === 'demo') {
-      const content = format === 'csv'
-        ? `Company,Period,Fragments,Survival,SROI\n"${dashboard.legal_name}","${periodLabel}",${dashboard.total_coral_fragments_planted},${dashboard.baseline_survival_rate}%,1:${dashboard.sroi_ratio}`
-        : `BioVerse B2B ESG Report\nCompany: ${dashboard.legal_name}\nPeriod: ${periodLabel}\nSROI: 1 : ${dashboard.sroi_ratio}\nPOJK 51 Readiness: ${dashboard.pojk51_readiness_pct}%`;
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `bioverse-esg-preview.${format === 'csv' ? 'csv' : 'txt'}`;
-      a.click();
-      URL.revokeObjectURL(url);
-      notify(`Exported ${format.toUpperCase()} preview.`);
+      if (format === 'csv') {
+        saveBlob(new Blob([buildDemoMetricsCSV(dashboard)], { type: 'text/csv;charset=utf-8' }), 'bioverse-biodiversity-metrics-demo.csv');
+        notify('Downloaded biodiversity dataset (CSV, demo data).');
+        return;
+      }
+      // Demo mode serves sample files built by the backend report generator
+      // from the same demo data shown in the portal.
+      const sample = demoSampleFor(reportId);
+      const file = format === 'pdf' ? `bioverse-esg-report-${sample}.pdf` : `bioverse-esg-bundle-${sample}.zip`;
+      saveUrl(`${import.meta.env.BASE_URL}demo/${file}`, file);
+      notify(`Downloaded sample ESG ${format === 'pdf' ? 'report (PDF)' : 'audit bundle (ZIP)'} for ${sample.toUpperCase().replace('-', ' ')}.`);
       return;
     }
     try {
@@ -374,7 +380,7 @@ export function App() {
                   onClick={() =>
                     mode === 'live'
                       ? client.downloadFile('/b2b/media-archive.zip', 'bioverse-4k-media-archive.zip').catch(notifyErr)
-                      : handleDownloadReport('archive', 'zip')
+                      : downloadDemoFile('bioverse-media-archive.zip', 'Downloaded media archive index (ZIP, demo data).')
                   }
                 >
                   <Archive size={15} />
@@ -421,7 +427,7 @@ export function App() {
               onDownloadPRKit={() =>
                 mode === 'live'
                   ? client.downloadFile('/b2b/pr-kit', 'bioverse-pr-media-kit.zip').catch(notifyErr)
-                  : notify('PR Media Kit SVG + press summary ready (Live API exports ZIP).')
+                  : downloadDemoFile('bioverse-pr-media-kit.zip', 'Downloaded PR media kit (ZIP, demo data).')
               }
               onInspectEvidence={setInspecting}
             />
@@ -461,7 +467,7 @@ export function App() {
               onDownloadPRKit={() =>
                 mode === 'live'
                   ? client.downloadFile('/b2b/pr-kit', 'bioverse-pr-media-kit.zip').catch(notifyErr)
-                  : notify('PR Media Kit downloaded (Demo Preview).')
+                  : downloadDemoFile('bioverse-pr-media-kit.zip', 'Downloaded PR media kit (ZIP, demo data).')
               }
               onCreateServiceRequest={handleCreateServiceRequest}
             />
