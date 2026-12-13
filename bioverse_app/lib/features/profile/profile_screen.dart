@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/env.dart';
 import '../../core/theme/app_colors.dart';
@@ -74,14 +76,20 @@ class ProfileScreen extends StatelessWidget {
   Future<void> _openBetaFeedback(BuildContext context, UserProfile? user) async {
     final diagnostics = [
       'BioVerse Beta Diagnostic Info',
+      'App Version: ${Env.appVersion} (${Env.releaseChannel})',
+      'Platform: ${defaultTargetPlatform.name}',
+      'Reported At: ${DateTime.now().toIso8601String()}',
       'User ID: ${user?.id ?? 'guest'}',
       'Email: ${user?.email ?? '-'}',
       'Currency: ${user?.currency ?? 'IDR'}',
       'API Base: ${Env.apiBaseUrl}',
+      '',
       'Steps to Reproduce:',
       '1. ',
       'Expected vs Actual:',
     ].join('\n');
+
+    final formUrl = Env.feedbackFormUrl;
 
     await showDialog<void>(
       context: context,
@@ -92,8 +100,10 @@ class ProfileScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Found a bug or UX issue during beta testing? Copy your diagnostic details below and attach them to the BioVerse Beta Feedback Form:',
+              Text(
+                formUrl.isEmpty
+                    ? 'Found a bug or UX issue during beta testing? Copy your diagnostic details below and attach them to the BioVerse Beta Feedback Form:'
+                    : 'Found a bug or UX issue during beta testing? Copy the diagnostics below, then open the feedback form and paste them in:',
               ),
               const SizedBox(height: 10),
               Container(
@@ -124,6 +134,26 @@ class ProfileScreen extends StatelessWidget {
             },
             child: const Text('Copy diagnostics'),
           ),
+          if (formUrl.isNotEmpty)
+            TextButton(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: diagnostics));
+                final opened = await launchUrl(Uri.parse(formUrl), mode: LaunchMode.externalApplication);
+                if (!c.mounted) return;
+                Navigator.pop(c);
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      opened
+                          ? 'Diagnostics copied. Paste them into the feedback form.'
+                          : 'Could not open the feedback form. Diagnostics were copied instead.',
+                    ),
+                  ),
+                );
+              },
+              child: const Text('Open feedback form'),
+            ),
           FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Close')),
         ],
       ),
@@ -306,6 +336,14 @@ class ProfileScreen extends StatelessWidget {
             icon: const Icon(Icons.delete_forever_outlined, size: 18),
             label: const Text('Delete account'),
           ),
+          const SizedBox(height: 12),
+          Center(
+            child: Text(
+              Env.isBeta ? 'BioVerse beta ${Env.appVersion}' : 'BioVerse ${Env.appVersion}',
+              style: t.labelSmall?.copyWith(color: AppColors.textMuted),
+            ),
+          ),
+          const SizedBox(height: 4),
         ],
       ),
     );

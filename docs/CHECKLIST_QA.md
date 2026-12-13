@@ -9,6 +9,7 @@ Dokumen ini untuk siapa pun yang baru pertama kali memegang BioVerse. Ikuti dari
 Dokumen terkait (jangan diduplikasi, rujuk saja):
 - Backend: `bioverse-backend/docs/BACKEND_CHECKLIST.md`, `QA_TEST_PLAN.md`, `SETUP_GUIDE.md`, `USER_ACTION_GUIDE.md`.
 - Frontend: `docs/BACKEND_NOTES.md` (celah API yang ditemukan dari sisi app), `docs/ASSETS.md` (aset desain).
+- Beta: `docs/BETA_TEST_PLAN.md` (ruang lingkup, skenario BTC-01…BTC-14, jadwal, kriteria lolos beta).
 
 ---
 

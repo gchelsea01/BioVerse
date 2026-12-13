@@ -1,3 +1,4 @@
+import 'package:bioverse_app/core/config/env.dart';
 import 'package:bioverse_app/core/theme/app_theme.dart';
 import 'package:bioverse_app/core/utils/format.dart';
 import 'package:bioverse_app/core/widgets/net_image.dart';
@@ -143,7 +144,17 @@ void main() {
     await tester.tap(betaBtn);
     await tester.pumpAndSettle();
     expect(find.textContaining('u-beta-1'), findsOneWidget);
+    // Every beta bug report must carry the build it came from, or triage cannot
+    // tell which version a tester hit.
+    expect(find.textContaining(Env.appVersion), findsWidgets);
+    expect(find.textContaining('Platform:'), findsOneWidget);
     await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    // Testers read the build label off the profile footer when filing a report.
+    final versionLabel = find.text('BioVerse beta ${Env.appVersion}', skipOffstage: false);
+    expect(versionLabel, findsOneWidget);
+    await tester.ensureVisible(versionLabel);
     await tester.pumpAndSettle();
 
     final deleteBtn = find.text('Delete account');
