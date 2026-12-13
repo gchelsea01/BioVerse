@@ -1,16 +1,26 @@
 import { useState } from 'react';
-import { Archive, FileSpreadsheet, FileText, PlusCircle } from 'lucide-react';
+import { Archive, BadgeCheck, FileSpreadsheet, FileText, PlusCircle } from 'lucide-react';
 import type { CorporateDashboard, EsgReport } from '../types';
 
 interface Props {
   dashboard: CorporateDashboard;
   reports: EsgReport[];
   canWrite: boolean;
+  canSignOff: boolean;
   onGenerateReport: (title: string, year: number, quarter: number) => Promise<void>;
+  onUpdateAuditorStatus: (reportId: string, status: 'submitted' | 'certified') => Promise<void>;
   onDownloadFormat: (reportId: string, format: 'pdf' | 'csv' | 'zip') => void;
 }
 
-export function EsgReportsPage({ dashboard, reports, canWrite, onGenerateReport, onDownloadFormat }: Props) {
+export function EsgReportsPage({
+  dashboard,
+  reports,
+  canWrite,
+  canSignOff,
+  onGenerateReport,
+  onUpdateAuditorStatus,
+  onDownloadFormat,
+}: Props) {
   const [title, setTitle] = useState('FY 2026 Q4 POJK 51 Biodiversity Audit');
   const [year, setYear] = useState(2026);
   const [quarter, setQuarter] = useState(4);
@@ -187,6 +197,26 @@ export function EsgReportsPage({ dashboard, reports, canWrite, onGenerateReport,
                     <button type="button" className="btn-navy" style={{ padding: '7px 11px', fontSize: 12 }} onClick={() => onDownloadFormat(r.id, 'zip')}>
                       <Archive size={13} /> ZIP
                     </button>
+                    {canSignOff && r.auditor_status === 'draft' && (
+                      <button
+                        type="button"
+                        className="btn-teal"
+                        style={{ padding: '7px 11px', fontSize: 12 }}
+                        onClick={() => void onUpdateAuditorStatus(r.id, 'submitted')}
+                      >
+                        <BadgeCheck size={13} /> Submit for Audit
+                      </button>
+                    )}
+                    {canSignOff && (r.auditor_status === 'submitted' || r.auditor_status === 'under_review') && (
+                      <button
+                        type="button"
+                        className="btn-teal"
+                        style={{ padding: '7px 11px', fontSize: 12 }}
+                        onClick={() => void onUpdateAuditorStatus(r.id, 'certified')}
+                      >
+                        <BadgeCheck size={13} /> Certify Report
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>

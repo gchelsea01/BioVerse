@@ -161,4 +161,56 @@ describe('role based navigation', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('renders incidents and audit logs routes for super_admin', async () => {
+    saveSession({
+      accessToken: 't',
+      refreshToken: 'r',
+      role: 'super_admin',
+      email: 'root@bioverse.local',
+      expiresAt: Date.now() + 60000,
+    });
+    window.history.replaceState(null, '', '/admin/incidents');
+    const { client } = makeClient((path) => {
+      if (path.startsWith('/admin/conservation/incidents')) {
+        return json(200, {
+          items: [
+            {
+              id: 'inc-1',
+              project_id: 'proj-1',
+              incident_status: 'bleaching',
+              title: 'Thermal stress spike',
+              description: 'Localized 29.4C spike on SL-04A',
+              affected_units_count: 12,
+              occurred_at: '2026-12-10T08:00:00Z',
+              resolved_at: null,
+              created_at: '2026-12-10T08:00:00Z',
+            },
+          ],
+        });
+      }
+      if (path.startsWith('/admin/conservation/projects')) return json(200, { items: [], next_cursor: null });
+      if (path.startsWith('/admin/audit-logs')) {
+        return json(200, {
+          items: [
+            {
+              id: 'aud-1',
+              action: 'resolve_incident',
+              entity_type: 'project_incident',
+              entity_id: 'inc-1',
+              ip_address: '10.0.0.1',
+              created_at: '2026-12-11T09:00:00Z',
+            },
+          ],
+        });
+      }
+      return json(404, {});
+    });
+
+    render(<AdminApp client={client} />);
+    expect(await screen.findByText('Thermal stress spike')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('link', { name: /Audit logs/i }));
+    expect(await screen.findByText('resolve_incident')).toBeInTheDocument();
+  });
 });

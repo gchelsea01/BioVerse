@@ -1,6 +1,7 @@
 import { ApiProblem, networkProblem, parseProblem } from './problem';
 import type {
   AdoptedUnit,
+  AuditLogEntry,
   CreateProjectInput,
   MediaEvidenceInput,
   MfaSetup,
@@ -10,7 +11,9 @@ import type {
   PresignRequest,
   PresignResult,
   Project,
+  ProjectIncident,
   ProjectPage,
+  ReportIncidentInput,
   ReviewResult,
   SpiderFrame,
   StoredProject,
@@ -282,6 +285,40 @@ export class AdminApiClient {
       decision,
       rejection_reason: rejectionReason || '',
     });
+  }
+
+  // ---- Project incidents ----
+  async listIncidents(projectId?: string): Promise<ProjectIncident[]> {
+    const q = projectId ? `?project_id=${encodeURIComponent(projectId)}` : '';
+    const res = await this.request<ProjectIncident[] | { items: ProjectIncident[] } | null>(
+      'GET',
+      `/admin/conservation/incidents${q}`,
+    );
+    if (Array.isArray(res)) return res;
+    return res?.items || [];
+  }
+
+  reportIncident(input: ReportIncidentInput): Promise<ProjectIncident> {
+    return this.request('POST', '/admin/conservation/incidents', input);
+  }
+
+  resolveIncident(id: string): Promise<ProjectIncident> {
+    return this.request('PATCH', `/admin/conservation/incidents/${encodeURIComponent(id)}/resolve`, {});
+  }
+
+  // ---- Security & admin audit logs ----
+  async listAuditLogs(params: { entity_type?: string; action?: string; limit?: number; offset?: number } = {}): Promise<AuditLogEntry[]> {
+    const search = new URLSearchParams();
+    if (params.entity_type?.trim()) search.set('entity_type', params.entity_type.trim());
+    if (params.action?.trim()) search.set('action', params.action.trim());
+    search.set('limit', String(params.limit ?? 50));
+    search.set('offset', String(params.offset ?? 0));
+    const res = await this.request<AuditLogEntry[] | { items: AuditLogEntry[] } | null>(
+      'GET',
+      `/admin/audit-logs?${search.toString()}`,
+    );
+    if (Array.isArray(res)) return res;
+    return res?.items || [];
   }
 }
 

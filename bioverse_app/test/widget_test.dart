@@ -4,8 +4,10 @@ import 'package:bioverse_app/core/widgets/net_image.dart';
 import 'package:bioverse_app/core/widgets/pet_art.dart';
 import 'package:bioverse_app/features/auth/auth_widgets.dart';
 import 'package:bioverse_app/features/auth/login_screen.dart';
+import 'package:bioverse_app/features/profile/profile_screen.dart';
 import 'package:bioverse_app/models/conservation.dart';
 import 'package:bioverse_app/models/gamification.dart';
+import 'package:bioverse_app/models/user.dart';
 import 'package:bioverse_app/state/services.dart';
 import 'package:bioverse_app/state/session.dart';
 import 'package:flutter/material.dart';
@@ -110,5 +112,46 @@ void main() {
       ),
     );
     expect(find.text('Continue with Google'), findsOneWidget);
+  });
+
+  testWidgets('ProfileScreen exposes beta feedback and UU PDP account deletion', (tester) async {
+    final session = Session(Services.create());
+    session.setUser(
+      const UserProfile(
+        id: 'u-beta-1',
+        email: 'beta@bioverse.id',
+        fullName: 'Beta Tester',
+        currency: 'IDR',
+        points: 120,
+      ),
+    );
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<Services>.value(value: session.services),
+          ChangeNotifierProvider<Session>.value(value: session),
+        ],
+        child: MaterialApp(theme: AppTheme.light(), home: const ProfileScreen()),
+      ),
+    );
+    await tester.pump();
+
+    final betaBtn = find.text('Beta feedback & bug report');
+    expect(betaBtn, findsOneWidget);
+    await tester.ensureVisible(betaBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(betaBtn);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('u-beta-1'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    final deleteBtn = find.text('Delete account');
+    expect(deleteBtn, findsOneWidget);
+    await tester.ensureVisible(deleteBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(deleteBtn);
+    await tester.pumpAndSettle();
+    expect(find.text('Delete account permanently?'), findsOneWidget);
   });
 }

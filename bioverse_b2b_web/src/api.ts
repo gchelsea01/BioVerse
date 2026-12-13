@@ -1,4 +1,7 @@
 import type {
+  B2BContract,
+  B2BInvoice,
+  B2BPackage,
   BrandAssetsPortal,
   CompanyMember,
   CompanySettings,
@@ -119,6 +122,25 @@ export class B2BApiClient {
     return this.request<CompanyMember>('/b2b/members', {
       method: 'POST',
       body: JSON.stringify({ full_name, email, role, permission }),
+    });
+  }
+
+  getContracts(): Promise<{ items: B2BContract[] }> {
+    return this.request<{ items: B2BContract[] }>('/b2b/contracts');
+  }
+
+  getInvoices(): Promise<{ items: B2BInvoice[] }> {
+    return this.request<{ items: B2BInvoice[] }>('/b2b/invoices');
+  }
+
+  getPackages(): Promise<{ items: B2BPackage[] }> {
+    return this.request<{ items: B2BPackage[] }>('/b2b/packages');
+  }
+
+  updateReportAuditorStatus(reportId: string, auditor_status: string): Promise<EsgReport> {
+    return this.request<EsgReport>(`/b2b/reports/${encodeURIComponent(reportId)}/auditor-status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ auditor_status }),
     });
   }
 

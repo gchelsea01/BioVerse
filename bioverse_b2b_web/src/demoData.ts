@@ -1,4 +1,7 @@
 import type {
+  B2BContract,
+  B2BInvoice,
+  B2BPackage,
   BrandAssetsPortal,
   CompanyMember,
   CorporateDashboard,
@@ -297,5 +300,66 @@ export const DEMO_MEMBERS: CompanyMember[] = [
     role: 'external_auditor',
     permission: 'view_only',
     is_accepted: true,
+  },
+];
+
+export const DEMO_PACKAGES: B2BPackage[] = [
+  {
+    id: 'pkg-1',
+    sku_code: 'B2B-REEF-14',
+    name: 'Ridge-to-Reef Enterprise Shield (14 Spider Frames)',
+    package_type: 'ridge_to_reef_bundle',
+    currency_code: 'IDR',
+    price_amount: '450000000',
+    spider_frames_count: 14,
+    coral_fragments_count: 10000,
+    tree_seedlings_count: 2500,
+    includes_plaque: true,
+  },
+  {
+    id: 'pkg-2',
+    sku_code: 'B2B-CORAL-04',
+    name: 'Coral Sanctuary Starter (4 Spider Frames)',
+    package_type: 'coral_sponsorship',
+    currency_code: 'IDR',
+    price_amount: '140000000',
+    spider_frames_count: 4,
+    coral_fragments_count: 2500,
+    tree_seedlings_count: 0,
+    includes_plaque: true,
+  },
+];
+
+export const DEMO_CONTRACTS: B2BContract[] = [
+  {
+    id: 'ctr-2026-01',
+    company_id: DEMO_DASHBOARD.company_id,
+    package_id: 'pkg-1',
+    package_name: 'Ridge-to-Reef Enterprise Shield (14 Spider Frames)',
+    status: 'active',
+    currency_code: 'IDR',
+    contract_value: '450000000',
+    start_date: '2026-01-15',
+    end_date: '2027-01-14',
+    auto_renew: true,
+    created_at: '2026-01-10T08:00:00Z',
+  },
+];
+
+export const DEMO_INVOICES: B2BInvoice[] = [
+  {
+    id: 'inv-2026-01',
+    invoice_number: 'INV/BV/2026/0104',
+    company_id: DEMO_DASHBOARD.company_id,
+    contract_id: 'ctr-2026-01',
+    sponsored_frames_count: 14,
+    sponsored_fragments_count: 10000,
+    currency_code: 'IDR',
+    total_amount: '450000000',
+    payment_method: 'virtual_account',
+    status: 'paid',
+    due_date: '2026-01-25',
+    paid_at: '2026-01-18T10:15:00Z',
+    created_at: '2026-01-11T08:00:00Z',
   },
 ];

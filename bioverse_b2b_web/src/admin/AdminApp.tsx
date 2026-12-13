@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CheckSquare, Camera, FolderHeart, LogOut, MapPinned, Newspaper } from 'lucide-react';
+import { AlertTriangle, CheckSquare, Camera, FolderHeart, History, LogOut, MapPinned, Newspaper } from 'lucide-react';
 import './admin.css';
 import { AdminApiClient } from './api/client';
 import { ROLE_LABELS, SECTIONS, canAccess, defaultPathFor, menuFor, type AdminSection } from './roles';
@@ -13,13 +13,17 @@ import { ZonesPage } from './pages/ZonesPage';
 import { NewsPage } from './pages/NewsPage';
 import { MissionReviewsPage } from './pages/MissionReviewsPage';
 import { FieldEvidencePage } from './pages/FieldEvidencePage';
+import { IncidentsPage } from './pages/IncidentsPage';
+import { AuditLogsPage } from './pages/AuditLogsPage';
 
 const ICONS: Record<AdminSection, typeof FolderHeart> = {
   projects: FolderHeart,
   zones: MapPinned,
   evidence: Camera,
   reviews: CheckSquare,
+  incidents: AlertTriangle,
   news: Newspaper,
+  audit: History,
 };
 
 export function AdminApp({ client: injected }: { client?: AdminApiClient } = {}) {
@@ -127,6 +131,12 @@ export function AdminApp({ client: injected }: { client?: AdminApiClient } = {})
         break;
       case 'evidence':
         content = <FieldEvidencePage client={client} />;
+        break;
+      case 'incidents':
+        content = <IncidentsPage client={client} />;
+        break;
+      case 'audit':
+        content = <AuditLogsPage client={client} />;
         break;
       default:
         content = null;

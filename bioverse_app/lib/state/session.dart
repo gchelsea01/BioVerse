@@ -124,6 +124,13 @@ class Session extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> deleteAccount() async {
+    await services.user.deleteAccount();
+    _clear();
+    status = SessionStatus.signedOut;
+    notifyListeners();
+  }
+
   void _clear() {
     user = null;
     pet = null;

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/config/env.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/spacing.dart';
 import '../../core/utils/format.dart';
@@ -37,6 +39,95 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
     if (ok == true && context.mounted) await context.read<Session>().logout();
+  }
+
+  Future<void> _deleteAccount(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Delete account permanently?'),
+        content: const Text(
+          'Your personal profile and active sessions will be permanently erased in accordance with UU PDP data deletion rights. '
+          'Existing anonymized conservation contributions remain intact.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger, minimumSize: const Size(0, 44)),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Delete account'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    try {
+      await context.read<Session>().deleteAccount();
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not delete account: $e')),
+      );
+    }
+  }
+
+  Future<void> _openBetaFeedback(BuildContext context, UserProfile? user) async {
+    final diagnostics = [
+      'BioVerse Beta Diagnostic Info',
+      'User ID: ${user?.id ?? 'guest'}',
+      'Email: ${user?.email ?? '-'}',
+      'Currency: ${user?.currency ?? 'IDR'}',
+      'API Base: ${Env.apiBaseUrl}',
+      'Steps to Reproduce:',
+      '1. ',
+      'Expected vs Actual:',
+    ].join('\n');
+
+    await showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Beta feedback & bug report'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Found a bug or UX issue during beta testing? Copy your diagnostic details below and attach them to the BioVerse Beta Feedback Form:',
+              ),
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.mint,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: SelectableText(
+                  diagnostics,
+                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: diagnostics));
+              if (!c.mounted) return;
+              Navigator.pop(c);
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Diagnostic template copied to clipboard.')),
+              );
+            },
+            child: const Text('Copy diagnostics'),
+          ),
+          FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Close')),
+        ],
+      ),
+    );
   }
 
   void _push(BuildContext context, Widget screen) => Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
@@ -176,6 +267,11 @@ class ProfileScreen extends StatelessWidget {
                   onTap: () => _push(context, const LeaderboardScreen()),
                 ),
                 _MenuItem(
+                  icon: Icons.bug_report_outlined,
+                  label: 'Beta feedback & bug report',
+                  onTap: () => _openBetaFeedback(context, user),
+                ),
+                _MenuItem(
                   icon: Icons.help_outline_rounded,
                   label: 'Help & support',
                   last: true,
@@ -202,6 +298,13 @@ class ProfileScreen extends StatelessWidget {
             onPressed: () => _logout(context),
             icon: const Icon(Icons.logout_rounded),
             label: const Text('Log out'),
+          ),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            style: TextButton.styleFrom(foregroundColor: AppColors.textMuted),
+            onPressed: () => _deleteAccount(context),
+            icon: const Icon(Icons.delete_forever_outlined, size: 18),
+            label: const Text('Delete account'),
           ),
         ],
       ),

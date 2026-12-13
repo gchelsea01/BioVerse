@@ -2,7 +2,7 @@
 // platform_admins.role (super_admin, operations, finance, content, support).
 
 export type AdminRole = 'super_admin' | 'operations' | 'finance' | 'content' | 'support';
-export type AdminSection = 'projects' | 'zones' | 'evidence' | 'reviews' | 'news';
+export type AdminSection = 'projects' | 'zones' | 'evidence' | 'reviews' | 'incidents' | 'news' | 'audit';
 
 export const ADMIN_ROLES: AdminRole[] = ['super_admin', 'operations', 'finance', 'content', 'support'];
 
@@ -52,19 +52,31 @@ export const SECTIONS: SectionMeta[] = [
     description: 'Approve or reject mission photos sent by users',
   },
   {
+    section: 'incidents',
+    label: 'Incidents',
+    path: '/admin/incidents',
+    description: 'Report and resolve bleaching, disease, or reef telemetry incidents',
+  },
+  {
     section: 'news',
     label: 'News',
     path: '/admin/news',
     description: 'Articles shown in the app news feed',
   },
+  {
+    section: 'audit',
+    label: 'Audit logs',
+    path: '/admin/audit',
+    description: 'Security and administrative mutation trail across platform entities',
+  },
 ];
 
 const ACCESS: Record<AdminRole, AdminSection[]> = {
-  super_admin: ['projects', 'zones', 'evidence', 'reviews', 'news'],
-  operations: ['projects', 'zones', 'evidence', 'reviews'],
+  super_admin: ['projects', 'zones', 'evidence', 'reviews', 'incidents', 'news', 'audit'],
+  operations: ['projects', 'zones', 'evidence', 'reviews', 'incidents'],
   content: ['news'],
-  finance: ['projects'],
-  support: ['projects'],
+  finance: ['projects', 'audit'],
+  support: ['projects', 'audit'],
 };
 
 export function canAccess(role: string | null | undefined, section: AdminSection): boolean {

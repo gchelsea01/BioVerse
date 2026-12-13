@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Archive,
   Box,
   Download,
+  FileCheck2,
   FileText,
   HelpCircle,
   LayoutDashboard,
@@ -13,19 +14,26 @@ import {
 import { ApiError, B2BApiClient } from './api';
 import {
   DEMO_BRAND_ASSETS,
+  DEMO_CONTRACTS,
   DEMO_DASHBOARD,
+  DEMO_INVOICES,
   DEMO_MEMBERS,
+  DEMO_PACKAGES,
   DEMO_REPORTS,
   DEMO_SETTINGS,
   DEMO_VISUAL_PROOF,
 } from './demoData';
 import { buildDemoMetricsCSV, demoSampleFor, saveBlob, saveUrl } from './demoDownloads';
 import { BrandAssetsPage } from './pages/BrandAssetsPage';
+import { ContractsPage } from './pages/ContractsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EsgReportsPage } from './pages/EsgReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { VisualProofPage } from './pages/VisualProofPage';
 import type {
+  B2BContract,
+  B2BInvoice,
+  B2BPackage,
   BrandAssetsPortal,
   CompanyMember,
   CompanySettings,
@@ -55,6 +63,9 @@ export function App() {
   const [brandAssets, setBrandAssets] = useState<BrandAssetsPortal>(DEMO_BRAND_ASSETS);
   const [settingsRes, setSettingsRes] = useState<SettingsResponse>(DEMO_SETTINGS);
   const [members, setMembers] = useState<CompanyMember[]>(DEMO_MEMBERS);
+  const [contracts, setContracts] = useState<B2BContract[]>(DEMO_CONTRACTS);
+  const [invoices, setInvoices] = useState<B2BInvoice[]>(DEMO_INVOICES);
+  const [packages, setPackages] = useState<B2BPackage[]>(DEMO_PACKAGES);
 
   const [monthFilter, setMonthFilter] = useState(0);
   const [periodLabel, setPeriodLabel] = useState('FY 2026 - Q3 (Jul - Sep)');
@@ -66,6 +77,30 @@ export function App() {
     setToast(msg);
     setTimeout(() => setToast(''), 4000);
   };
+
+  useEffect(() => {
+    if (mode === 'demo') {
+      setContracts(DEMO_CONTRACTS);
+      setInvoices(DEMO_INVOICES);
+      setPackages(DEMO_PACKAGES);
+      return;
+    }
+    if (mode !== 'live') return;
+    let active = true;
+    Promise.all([client.getContracts(), client.getInvoices(), client.getPackages()])
+      .then(([c, i, p]) => {
+        if (!active) return;
+        setContracts(c.items);
+        setInvoices(i.items);
+        setPackages(p.items);
+      })
+      .catch(() => {
+        // Keep previously loaded or empty state without blocking dashboard render
+      });
+    return () => {
+      active = false;
+    };
+  }, [mode, client]);
 
   const notifyErr = (err: unknown) => {
     setToast('');
@@ -132,6 +167,22 @@ export function App() {
   };
 
   const canWrite = settingsRes.permission === 'admin' || settingsRes.permission === 'sign_off' || settingsRes.permission === 'edit';
+  const canSignOff = settingsRes.permission === 'admin' || settingsRes.permission === 'sign_off';
+
+  const handleUpdateAuditorStatus = async (reportId: string, status: 'submitted' | 'certified') => {
+    if (mode === 'demo') {
+      setReports((prev) => prev.map((r) => (r.id === reportId ? { ...r, auditor_status: status } : r)));
+      notify(`Report auditor status updated to ${status.toUpperCase()} (Demo Preview).`);
+      return;
+    }
+    try {
+      const updated = await client.updateReportAuditorStatus(reportId, status);
+      setReports((prev) => prev.map((r) => (r.id === reportId ? updated : r)));
+      notify(`Report auditor status updated to ${updated.auditor_status.toUpperCase()}.`);
+    } catch (err) {
+      notifyErr(err);
+    }
+  };
 
   const handleGenerateReport = async (title: string, year: number, quarter: number) => {
     if (mode === 'demo') {
@@ -302,6 +353,7 @@ export function App() {
     dashboard: { title: 'B2B ESG Compliance Dashboard', sub: 'ACTIVE MONITORING • MARINE RESTORATION' },
     'visual-proof': { title: 'Visual Proof & Subsea Telemetry', sub: 'REAL-TIME RESTORATION MONITORING' },
     'esg-reports': { title: 'ESG Reports & Audit Center', sub: 'POJK 51/2017 & GRI BIODIVERSITY EXPORTS' },
+    contracts: { title: 'Contracts & Sponsorship Billing', sub: 'CSR AGREEMENTS, INVOICES & ENTERPRISE TIERS' },
     'brand-assets': { title: 'Brand Assets & Diver Maintenance', sub: 'SEABED LOGO PLAQUE & PR MEDIA KIT' },
     settings: { title: 'Organization & Compliance Settings', sub: 'FRAMEWORKS, PLAQUE INSCRIPTION & AUDITOR RBAC' },
   };
@@ -335,6 +387,9 @@ export function App() {
           </button>
           <button type="button" className={`nav-btn ${tab === 'esg-reports' ? 'active' : ''}`} onClick={() => setTab('esg-reports')}>
             <FileText size={16} /> <span>ESG Reports</span>
+          </button>
+          <button type="button" className={`nav-btn ${tab === 'contracts' ? 'active' : ''}`} onClick={() => setTab('contracts')}>
+            <FileCheck2 size={16} /> <span>Contracts &amp; Billing</span>
           </button>
           <button type="button" className={`nav-btn ${tab === 'brand-assets' ? 'active' : ''}`} onClick={() => setTab('brand-assets')}>
             <Box size={16} /> <span>Brand Assets</span>
@@ -455,8 +510,21 @@ export function App() {
               dashboard={dashboard}
               reports={reports}
               canWrite={canWrite}
+              canSignOff={canSignOff}
               onGenerateReport={handleGenerateReport}
+              onUpdateAuditorStatus={handleUpdateAuditorStatus}
               onDownloadFormat={handleDownloadReport}
+            />
+          )}
+
+          {tab === 'contracts' && (
+            <ContractsPage
+              contracts={contracts}
+              invoices={invoices}
+              packages={packages}
+              onRequestPackageInfo={(pkg) =>
+                notify(`Expansion proposal inquiry noted for ${pkg.sku_code} (${pkg.name}). Our B2B team will contact ${settingsRes.settings.legal_name}.`)
+              }
             />
           )}
 

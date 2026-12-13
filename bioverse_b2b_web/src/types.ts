@@ -1,4 +1,4 @@
-export type PortalTab = 'dashboard' | 'visual-proof' | 'esg-reports' | 'brand-assets' | 'settings';
+export type PortalTab = 'dashboard' | 'visual-proof' | 'esg-reports' | 'contracts' | 'brand-assets' | 'settings';
 
 export interface BiodiversityMetric {
   id: string;
@@ -177,4 +177,48 @@ export interface CompanyMember {
   role: string;
   permission: string;
   is_accepted: boolean;
+}
+
+export interface B2BPackage {
+  id: string;
+  sku_code: string;
+  name: string;
+  package_type: string;
+  currency_code: string;
+  price_amount: string;
+  spider_frames_count: number;
+  coral_fragments_count: number;
+  tree_seedlings_count: number;
+  includes_plaque: boolean;
+}
+
+export interface B2BContract {
+  id: string;
+  company_id: string;
+  package_id: string;
+  package_name: string;
+  status: string;
+  currency_code: string;
+  contract_value: string;
+  start_date: string;
+  end_date: string;
+  auto_renew: boolean;
+  created_at: string;
+}
+
+export interface B2BInvoice {
+  id: string;
+  invoice_number: string;
+  company_id: string;
+  contract_id: string;
+  sponsored_frames_count: number;
+  sponsored_fragments_count: number;
+  currency_code: string;
+  total_amount: string;
+  payment_method: string;
+  status: string;
+  invoice_pdf_url?: string | null;
+  due_date: string;
+  paid_at?: string | null;
+  created_at: string;
 }

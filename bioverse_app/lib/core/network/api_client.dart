@@ -97,6 +97,8 @@ class ApiClient {
 
   Future<T> patch<T>(String path, {Object? body}) => _send(() => dio.patch(path, data: body ?? {}));
 
+  Future<T> delete<T>(String path) => _send(() => dio.delete(path));
+
   /// Uploads raw bytes to a presigned URL (S3/MinIO), outside the API base URL.
   Future<void> putBytes(String url, List<int> bytes, Map<String, String> headers) async {
     try {

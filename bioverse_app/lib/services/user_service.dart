@@ -59,4 +59,10 @@ class UserService {
     await _api.putBytes(str(presign, 'upload_url'), bytes, headers);
     return str(presign, 'object_key');
   }
+
+  /// Permanently soft-deletes the signed-in account (UU PDP compliance) and clears local tokens.
+  Future<void> deleteAccount() async {
+    await _api.delete('/app/users/me');
+    await _api.tokens.clear();
+  }
 }

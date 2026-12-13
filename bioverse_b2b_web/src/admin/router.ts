@@ -11,6 +11,8 @@ export type AdminRoute =
   | { name: 'news' }
   | { name: 'reviews' }
   | { name: 'evidence' }
+  | { name: 'incidents' }
+  | { name: 'audit' }
   | { name: 'not-found' };
 
 export function matchRoute(pathname: string): AdminRoute {
@@ -25,6 +27,8 @@ export function matchRoute(pathname: string): AdminRoute {
   if (path === '/admin/news') return { name: 'news' };
   if (path === '/admin/reviews') return { name: 'reviews' };
   if (path === '/admin/evidence') return { name: 'evidence' };
+  if (path === '/admin/incidents') return { name: 'incidents' };
+  if (path === '/admin/audit') return { name: 'audit' };
   return { name: 'not-found' };
 }
 
@@ -42,6 +46,10 @@ export function sectionOf(route: AdminRoute): AdminSection | null {
       return 'reviews';
     case 'evidence':
       return 'evidence';
+    case 'incidents':
+      return 'incidents';
+    case 'audit':
+      return 'audit';
     default:
       return null;
   }

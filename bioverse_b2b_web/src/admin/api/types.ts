@@ -279,3 +279,50 @@ export interface MfaSetup {
   qr_code_uri: string;
   account: string;
 }
+
+export type IncidentHealthStatus =
+  | 'healthy'
+  | 'stressed'
+  | 'bleaching'
+  | 'diseased'
+  | 'recovering'
+  | 'critical'
+  | 'dead';
+
+export interface ProjectIncident {
+  id: string;
+  project_id: string;
+  spider_frame_id?: string | null;
+  reported_by_admin_id?: string | null;
+  reported_by_operator_id?: string | null;
+  incident_status: IncidentHealthStatus;
+  title: string;
+  description: string;
+  affected_units_count: number;
+  occurred_at: string;
+  resolved_at: string | null;
+  created_at: string;
+}
+
+export interface ReportIncidentInput {
+  project_id: string;
+  incident_status: IncidentHealthStatus;
+  title: string;
+  description: string;
+  affected_units_count?: number;
+  spider_frame_id?: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  admin_id?: string | null;
+  user_id?: string | null;
+  operator_id?: string | null;
+  action: string;
+  entity_type: string;
+  entity_id?: string | null;
+  old_values?: unknown;
+  new_values?: unknown;
+  ip_address?: string | null;
+  created_at: string;
+}
